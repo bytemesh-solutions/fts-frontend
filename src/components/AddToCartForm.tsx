@@ -5,6 +5,7 @@ import type { Product } from "@/lib/api";
 import { setCartCount } from "@/hooks/useCartCount";
 import { trackAddToCart } from "@/lib/gtag";
 import { useTranslations } from 'next-intl';
+import { CART_ENABLED, ZALO_CONTACT_URL } from "@/lib/shopConfig";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -116,6 +117,33 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
       setStatus("error");
     }
   };
+
+  if (!CART_ENABLED) {
+    return (
+      <div>
+        <OptionGroup
+          label={t('size')}
+          options={product.sizes ?? []}
+          value={size}
+          onChange={setSize}
+        />
+        <OptionGroup
+          label={t('color')}
+          options={product.colors ?? []}
+          value={color}
+          onChange={setColor}
+        />
+        <a
+          href={ZALO_CONTACT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block rounded bg-accent px-8 py-3.5 font-bold text-bg"
+        >
+          {t('contactZalo')}
+        </a>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit}>

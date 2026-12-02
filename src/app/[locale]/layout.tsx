@@ -1,4 +1,5 @@
 import { CartDrawer } from "@/components/CartDrawer";
+import { CART_ENABLED } from "@/lib/shopConfig";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SocialButtons } from "@/components/SocialButtons";
@@ -150,7 +151,7 @@ export default async function RootLayout({
                 </Suspense>
                 <main>{children}</main>
                 <Footer />
-                <CartDrawer />
+                {CART_ENABLED && <CartDrawer />}
                 {/* <PurchaseToast /> */}
                 <SocialButtons />
               </CartDrawerProvider>
