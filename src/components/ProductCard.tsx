@@ -9,6 +9,7 @@ import { setCartCount } from "@/hooks/useCartCount";
 import type { Product } from "@/lib/api";
 import { getProductUrl } from "@/lib/api";
 import { trackAddToCart } from "@/lib/gtag";
+import { CART_ENABLED, ZALO_CONTACT_URL } from "@/lib/shopConfig";
 import { useTranslations } from 'next-intl';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -153,6 +154,16 @@ export function ProductCard({
 
       {/* Add to cart button — outside the Link to avoid nested interactive elements */}
       <div className="px-3 pb-3 pt-2">
+        {!CART_ENABLED ? (
+          <a
+            href={ZALO_CONTACT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full rounded-md border border-border bg-surface py-[9px] text-center text-xs font-bold tracking-[0.06em] text-text transition-colors hover:bg-text hover:text-bg"
+          >
+            {t('contactZalo')}
+          </a>
+        ) : (
         <button
           type="button"
           onClick={handleAddToCart}
@@ -194,6 +205,7 @@ export function ProductCard({
                   ? t('preOrderButton')
                   : t('addToCart')}
         </button>
+        )}
       </div>
     </div>
   );

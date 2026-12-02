@@ -58,6 +58,7 @@
     "preOrderButton": "PRE-ORDER",
     "size": "Size",
     "color": "Color",
+    "contactZalo": "CONTACT US",
     "errorAddCart": "Error, please try again."
   },
   "cart": {

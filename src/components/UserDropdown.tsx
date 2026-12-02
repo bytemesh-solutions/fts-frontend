@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
+import { CART_ENABLED } from "@/lib/shopConfig";
 
 export function UserDropdown() {
   const { user, isAffiliate, logout } = useAuth();
@@ -87,27 +88,29 @@ export function UserDropdown() {
             Tài khoản
           </Link>
 
-          <Link
-            href="/don-hang"
-            className="user-dropdown__item"
-            onClick={() => setOpen(false)}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {CART_ENABLED && (
+            <Link
+              href="/don-hang"
+              className="user-dropdown__item"
+              onClick={() => setOpen(false)}
             >
-              <rect x="2" y="3" width="20" height="14" rx="2" />
-              <line x1="8" y1="21" x2="16" y2="21" />
-              <line x1="12" y1="17" x2="12" y2="21" />
-            </svg>
-            Đơn hàng
-          </Link>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              Đơn hàng
+            </Link>
+          )}
 
           <Link
             href="/ma-gioi-thieu"

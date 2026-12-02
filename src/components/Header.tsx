@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { CartLink } from "./CartLink";
+import { CART_ENABLED } from "@/lib/shopConfig";
 import { ThemeAwareImg } from "./ThemeAwareImg";
 import { ThemeToggle } from "./ThemeToggle";
 import { AuthDrawer } from "./AuthDrawer";
@@ -539,7 +540,7 @@ export function Header({ navGroups = [] }: HeaderProps) {
             <Link href="/" className="hidden sm:inline-block">
               <Logo className="w-[100px] max-md:w-24 object-contain aspect-[2/1]" />
             </Link>
-            {!isAdminRoute && (
+            {!isAdminRoute && CART_ENABLED && (
               <div className="sm:hidden">
                 <CartLink iconOnly />
               </div>
@@ -643,7 +644,7 @@ export function Header({ navGroups = [] }: HeaderProps) {
                   </div>
                 )}
 
-                <CartLink showText />
+                {CART_ENABLED && <CartLink showText />}
               </>
             )}
             <LanguageSwitcher />
@@ -680,9 +681,11 @@ export function Header({ navGroups = [] }: HeaderProps) {
                       </svg>
                     </button>
                   ))}
-                <div className="hidden sm:block">
-                  <CartLink />
-                </div>
+                {CART_ENABLED && (
+                  <div className="hidden sm:block">
+                    <CartLink />
+                  </div>
+                )}
                 <HamburgerButton
                   isOpen={isMenuOpen}
                   onToggle={() => setIsMenuOpen((prev) => !prev)}

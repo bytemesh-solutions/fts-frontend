@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FooterAttribution } from "./FooterAttribution";
 import { FooterCollapsibleSection } from "./FooterCollapsibleSection";
 import { useTranslations } from "next-intl";
+import { CART_ENABLED } from "@/lib/shopConfig";
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -9,8 +10,8 @@ export function Footer() {
   const FOOTER_LINKS = [
     { href: "/san-pham", label: t("products") },
     { href: "/ve-chung-toi", label: t("aboutUs") },
-    { href: "/gio-hang", label: t("cart") },
-  ] as const;
+    ...(CART_ENABLED ? [{ href: "/gio-hang", label: t("cart") }] : []),
+  ];
 
   const POLICY_LINKS = [
     { href: "/huong-dan-mua-hang", label: t("buyingGuide") },

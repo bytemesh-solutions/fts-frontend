@@ -58,6 +58,7 @@
     "preOrderButton": "ĐẶT TRƯỚC (PRE-ORDER)",
     "size": "Kích cỡ",
     "color": "Màu",
+    "contactZalo": "LIÊN HỆ",
     "errorAddCart": "Có lỗi, vui lòng thử lại."
   },
   "cart": {

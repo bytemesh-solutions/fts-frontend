@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { CART_ENABLED } from "@/lib/shopConfig";
 import Link from "next/link";
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -66,23 +67,25 @@ export default function ProfilePage() {
           <div className="profile-badge">{t('memberSince', { date: joinDate })}</div>
 
           <div className="profile-nav">
-            <Link href="/don-hang" className="profile-nav__link">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
-              </svg>
-              {t('orderHistory')}
-            </Link>
+            {CART_ENABLED && (
+              <Link href="/don-hang" className="profile-nav__link">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+                {t('orderHistory')}
+              </Link>
+            )}
             {isAffiliate ? (
               <Link href="/doi-tac/dashboard" className="profile-nav__link">
                 <svg

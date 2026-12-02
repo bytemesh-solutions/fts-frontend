@@ -2,6 +2,8 @@ import Link from "next/link";
 import { CheckoutForm } from "@/components/CheckoutForm";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { CART_ENABLED } from "@/lib/shopConfig";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -13,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function CheckoutPage() {
+  if (!CART_ENABLED) redirect("/san-pham");
   const t = await getTranslations('checkout');
   return (
     <div className="mx-auto max-w-[640px] px-4 py-8 sm:px-6">

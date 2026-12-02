@@ -1,6 +1,8 @@
 import { CartContent } from "@/components/CartContent";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { CART_ENABLED } from "@/lib/shopConfig";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -12,6 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function CartPage() {
+  if (!CART_ENABLED) redirect("/san-pham");
   const t = await getTranslations('cart');
   return (
     <div className="mx-auto max-w-[960px] px-4 py-8 sm:px-6">
