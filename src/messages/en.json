@@ -27,7 +27,11 @@
     "privacyPolicy": "Privacy Policy",
     "shippingPolicy": "Shipping & Delivery Policy",
     "returnPolicy": "Return & Refund Policy",
-    "affiliatePolicy": "Affiliate Policy"
+    "affiliatePolicy": "Affiliate Policy",
+    "complaintPolicy": "Complaint Resolution Policy",
+    "pricingPolicy": "Pricing Policy",
+    "paymentPolicy": "Payment Policy",
+    "termsPolicy": "General Terms of Sale"
   },
   "home": {
     "title": "FROM THE STRESS | Healing Streetwear for Gen Z",
@@ -270,45 +274,6 @@
     "welcome": "Welcome to the community of bravery and freedom.",
     "backToHome": "← Back to home"
   },
-  "privacy": {
-    "title": "Customer Privacy Policy",
-    "desc": "Privacy policy for personal information and customer data at FROM THE STRESS.",
-    "h1": "CUSTOMER PRIVACY POLICY",
-    "s1Title": "1. Information Collection",
-    "s1Desc": "We only collect necessary information to process orders and contact for delivery: full name, phone number, address, email. Information is entered directly by the customer during checkout.",
-    "s2Title": "2. Information Use",
-    "s2Desc": "Information is only used for the purpose of order confirmation, delivery, and customer support. We do not sell or transfer personal data to third parties for commercial purposes.",
-    "s3Title": "3. Security and Storage",
-    "s3Desc": "Data is stored securely and only responsible personnel can access it. We apply appropriate technical measures and procedures to limit information leaks.",
-    "s4Title": "4. Contact",
-    "s4Desc": "For any questions about the privacy policy or requests to edit/delete personal information, please contact via the information on the website."
-  },
-  "returns": {
-    "title": "Return and Refund Policy",
-    "desc": "Conditions for returns, refunds, and product warranties at FROM THE STRESS.",
-    "h1": "RETURN AND REFUND POLICY",
-    "s1Title": "1. Return conditions",
-    "s1Desc": "Products can be exchanged/returned within 07 days from receipt, intact, unused or unwashed. Defective products from the manufacturer or incorrectly delivered orders are prioritized for return processing.",
-    "s2Title": "2. Cases of non-returnable items",
-    "s2Desc": "Used, washed products, tags removed; underwear, sportswear (except manufacturer defects); special promotional products (if specific rules apply). Some product groups may have private conditions, please see on the product page.",
-    "s3Title": "3. Return process",
-    "s3Desc": "Contact via email or hotline to report the reason and send product photos (if defective). Once confirmed, you send the goods back to the address we provide. After inspection, we will exchange a new product or process a refund according to policy.",
-    "s4Title": "4. Refund",
-    "s4Desc": "Refunds are made within 5–7 working days after return confirmation. Money is refunded via the original payment method or bank transfer based on your provided information."
-  },
-  "shipping": {
-    "title": "Shipping & Delivery Policy",
-    "desc": "Shipping policy, delivery fees, and estimated times at FROM THE STRESS.",
-    "h1": "SHIPPING & DELIVERY POLICY",
-    "s1Title": "1. Delivery scope",
-    "s1Desc": "We deliver nationwide. Orders are processed and delivered via reputable carriers. Estimated delivery time is 2–7 days depending on the area.",
-    "s2Title": "2. Shipping fee",
-    "s2Desc": "Shipping fee is calculated per order. Orders from 500,000₫ and above are usually eligible for free shipping (applicable according to current promotions). Fee details will be shown at checkout.",
-    "s3Title": "3. Order tracking",
-    "s3Desc": "After placing an order, you receive a confirmation email. Staff will contact to confirm and report delivery progress. You can track orders via link in email or contact us directly.",
-    "s4Title": "4. Receipt and inspection",
-    "s4Desc": "When receiving goods, please check quantity, product and external condition. If there is an error or damage, report back immediately to the shipper or contact us within 24-48 hours."
-  },
   "referralPolicy": {
     "title": "Referral Policy",
     "desc": "Referral program for friends to receive discount offers at FROM THE STRESS.",
@@ -351,7 +316,7 @@
     "s3Title": "3. Order confirmation",
     "s3Content": "After ordering, you will receive a confirmation email. We will contact to confirm and deliver in the shortest time.",
     "s4Title": "Payment methods",
-    "s4Content": "Currently we apply cash on delivery (COD). Bank transfer or e-wallet methods may be updated later."
+    "s4Content": "Cash on delivery (COD) for in-stock items. Pre-order items require a 50% deposit by bank transfer, with the balance paid on delivery. See our Payment Policy for details."
   },
   "blogs": {
     "title": "Latest Stories | STREETWEAR",

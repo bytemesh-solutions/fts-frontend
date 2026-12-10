@@ -231,8 +231,10 @@ export function CheckoutForm() {
     }
   }
 
-  const shippingFee = subtotal >= 500000 ? 0 : 30000;
-  const total = Math.max(0, subtotal - discountAmount) + shippingFee;
+  // Same rule as the backend (routes/orders.js): free shipping is judged on the amount after discount.
+  const afterDiscount = Math.max(0, subtotal - discountAmount);
+  const shippingFee = afterDiscount >= 500000 ? 0 : 30000;
+  const total = afterDiscount + shippingFee;
 
   const hasPreOrder = cart.items.some((i) => {
     const p = i.productId as { preOrder?: boolean };

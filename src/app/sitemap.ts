@@ -40,6 +40,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/chinh-sach-doi-tra", priority: 0.3, freq: "yearly" as const },
     { path: "/chinh-sach-gioi-thieu", priority: 0.3, freq: "yearly" as const },
     { path: "/chinh-sach-van-chuyen", priority: 0.3, freq: "yearly" as const },
+    { path: "/chinh-sach-thanh-toan", priority: 0.3, freq: "yearly" as const },
+    { path: "/chinh-sach-gia", priority: 0.3, freq: "yearly" as const },
+    { path: "/chinh-sach-khieu-nai", priority: 0.3, freq: "yearly" as const },
+    { path: "/dieu-kien-giao-dich", priority: 0.3, freq: "yearly" as const },
     { path: "/huong-dan-mua-hang", priority: 0.5, freq: "monthly" as const },
   ];
 

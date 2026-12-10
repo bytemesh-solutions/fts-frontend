@@ -3,6 +3,7 @@ import Link from "next/link";
 import { fetchApi } from "@/lib/api";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { BANK_ACCOUNT, BANK_HOLDER, BANK_NAME } from "@/lib/businessInfo";
 
 interface Order {
   orderNumber: string;
@@ -139,10 +140,10 @@ export default async function OrderDetailPage({ params }: Props) {
               </strong>
             </p>
             <p className="text-sm mb-1 text-text">
-              {t('accountNumber')} <strong>0123456789</strong> (Ngân hàng VCB)
+              {t('accountNumber')} <strong>{BANK_ACCOUNT}</strong> ({BANK_NAME})
             </p>
             <p className="text-sm mb-0 text-text">
-              {t('accountOwner')} <strong>STREETWEAR STORE</strong>
+              {t('accountOwner')} <strong>{BANK_HOLDER}</strong>
             </p>
             <p className="text-sm mt-2 text-text">
               {t('transferNote')} <strong>{order.orderNumber} SĐT</strong> ({t('example')}{" "}
