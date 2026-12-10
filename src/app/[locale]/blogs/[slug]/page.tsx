@@ -1,7 +1,9 @@
 import { Metadata } from "next";
+import { SITE_URL, viOnlyAlternates, viUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchApi, isApiNotFound, type BlogItem } from "@/lib/api";
+import { redirectLegacyBlogSlug } from "@/lib/legacyBlogSlugs";
 import { BlogCard } from "@/components/BlogCard";
 import { ShareButton } from "@/components/ShareButton";
 import ReactMarkdown from "react-markdown";
@@ -43,28 +45,18 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale?: string }>;
 }): Promise<Metadata> {
   const resolvedParams = await params;
+  await redirectLegacyBlogSlug(resolvedParams.slug);
   // getBlogData calls notFound() for a missing blog (real 404 status for
   // crawlers) and rethrows other API errors so they are not served as 404s.
   const { blog } = await getBlogData(resolvedParams.slug);
   const title = blog.metaTitle || blog.title;
   const description = blog.metaDescription || blog.excerpt;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix =
-    resolvedParams.locale && resolvedParams.locale !== "vi"
-      ? `/${resolvedParams.locale}`
-      : "";
-  const url = `${base}${localePrefix}/blogs/${blog.slug}`;
+  const url = viUrl(`/blogs/${blog.slug}`);
 
   return {
     title,
     description,
-    alternates: {
-      canonical: url,
-      languages: {
-        vi: `${base}/blogs/${blog.slug}`,
-        en: `${base}/en/blogs/${blog.slug}`,
-      },
-    },
+    alternates: viOnlyAlternates(`/blogs/${blog.slug}`),
     openGraph: {
       title,
       description,
@@ -98,7 +90,8 @@ export default async function BlogDetailPage({
 }: {
   params: Promise<{ slug: string; locale?: string }>;
 }) {
-  const { slug, locale } = await params;
+  const { slug } = await params;
+  await redirectLegacyBlogSlug(slug);
   const t = await getTranslations("blogDetails");
   const data = await getBlogData(slug);
 
@@ -121,10 +114,8 @@ export default async function BlogDetailPage({
       : "FROM THE STRESS";
 
   // Build JSON-LD Schemas
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.com";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
-  const articleUrl = `${baseUrl}${localePrefix}/blogs/${blog.slug}`;
+  const baseUrl = SITE_URL;
+  const articleUrl = viUrl(`/blogs/${blog.slug}`);
   const wordCount = blog.content ? blog.content.split(/\s+/).length : 0;
 
   const blogPostingSchema = {

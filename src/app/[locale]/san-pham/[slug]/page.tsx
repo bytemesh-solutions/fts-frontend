@@ -4,6 +4,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
 const NAV_SLUG_TO_CATEGORY_SLUG: Record<string, string> = {
   boxy: "ao-thun", "baby-tee": "ao-thun", oversize: "ao-thun",
@@ -60,9 +61,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, locale } = await params;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
+  const { slug } = await params;
   const categories = await getCategories();
 
   if (!isCategorySlug(slug, categories)) {
@@ -73,19 +72,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isNavGroup = NAV_GROUPS.includes(slug.toLowerCase());
   const cat = isNavGroup ? null : categories.find((c) => c.slug === slug);
   const label = isNavGroup ? slug.charAt(0).toUpperCase() + slug.slice(1) : (cat?.name ?? slug);
-  const url = `${base}${localePrefix}/san-pham/${slug}`;
+  const url = viUrl(`/san-pham/${slug}`);
 
   return {
     // The layout title template already appends "| FROM THE STRESS".
     title: label,
     description: `Khám phá bộ sưu tập ${label} - streetwear phong cách từ FROM THE STRESS.`,
-    alternates: {
-      canonical: url,
-      languages: {
-        vi: `${base}/san-pham/${slug}`,
-        en: `${base}/en/san-pham/${slug}`,
-      },
-    },
+    alternates: viOnlyAlternates(`/san-pham/${slug}`),
     openGraph: {
       url,
       title: `${label} | STREETWEAR`,
@@ -97,6 +90,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryOrRedirectPage({ params, searchParams }: Props) {
   const { slug, locale } = await params;
   const categories = await getCategories();
+
+  // The homepage "Sắp ra mắt" CTA used to link /san-pham/{category ObjectId}.
+  // Google indexed those URLs: send them to the category slug, keeping filters.
+  const catById = categories.find((c) => c._id === slug);
+  if (catById) {
+    const query = new URLSearchParams();
+    for (const [k, v] of Object.entries((await searchParams) ?? {})) {
+      if (typeof v === "string") query.set(k, v);
+    }
+    const qs = query.toString();
+    const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
+    permanentRedirect(`${localePrefix}/san-pham/${catById.slug}${qs ? `?${qs}` : ""}`);
+  }
 
   if (!isCategorySlug(slug, categories)) {
     // Old product URL - fetch product and redirect to correct URL.

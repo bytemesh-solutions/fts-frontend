@@ -3,6 +3,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from "next";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -58,25 +59,15 @@ export async function generateMetadata({
   params: Promise<{ locale?: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { locale } = await params;
   const rawSearchParams = await searchParams;
   const t = await getTranslations("products");
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
-
-  const canonicalUrl = `${base}${localePrefix}/san-pham`;
+  const canonicalUrl = viUrl("/san-pham");
   const isSearch = !!rawSearchParams.q;
 
   return {
     title: t("productsTitle"),
     description: t("productsDesc"),
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        vi: `${base}/san-pham`,
-        en: `${base}/en/san-pham`,
-      },
-    },
+    alternates: viOnlyAlternates("/san-pham"),
     robots: isSearch ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       url: canonicalUrl,

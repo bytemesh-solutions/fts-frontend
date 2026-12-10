@@ -5,6 +5,7 @@ import { UpcomingCategoryRow } from "./UpcomingCategoryRow";
 type CategoryGroup = {
   id: string;
   name: string;
+  href: string;
   products: Product[];
   minPrice: number;
   maxPrice: number;
@@ -34,11 +35,18 @@ export async function CollectionsSection() {
         typeof p.categoryId === "object" && p.categoryId
           ? p.categoryId.name || "Khác"
           : "Khác";
+      // Link by category slug: /san-pham/{ObjectId} is not a route and 404s.
+      const catSlug =
+        typeof p.categoryId === "object" && p.categoryId ? p.categoryId.slug : undefined;
+      const href = catSlug
+        ? `/san-pham/${catSlug}?preOrder=true`
+        : "/san-pham?preOrder=true";
 
       if (!acc[catId]) {
         acc[catId] = {
           id: catId,
           name: catName,
+          href,
           products: [],
           minPrice: p.price,
           maxPrice: p.price,
