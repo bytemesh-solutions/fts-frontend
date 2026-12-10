@@ -1,0 +1,147 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+# Không cho 2 lần deploy chạy chồng lên nhau.
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+env:
+  SERVER_HOST: 103.200.20.41
+  SERVER_USER: deploy
+  APP_ROOT: /var/www/fts-frontend
+  PM2_APP: fts-frontend
+  APP_PORT: "3103"
+  KEEP_RELEASES: "5"
+  SITE_URL: https://fromthestress.vn
+  # Biến NEXT_PUBLIC_* được nhúng vào bản build, phải có lúc build.
+  NEXT_PUBLIC_API_URL: https://api.fromthestress.vn
+  NEXT_PUBLIC_SITE_URL: https://fromthestress.vn
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  deploy:
+    # Cùng hệ điều hành với VPS (Ubuntu 24.04, x64) để thư viện native như sharp chạy được.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        run: yarn build
+
+      - name: Assemble standalone bundle
+        run: |
+          cp -r public .next/standalone/
+          mkdir -p .next/standalone/.next
+          cp -r .next/static .next/standalone/.next/
+          test -f .next/standalone/server.js
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error::Secret SERVER_SSH_KEY chưa được cấu hình"
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Ghim host key của VPS để chống giả mạo server.
+          echo "${SERVER_HOST} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOuaM/SU7DIVn8si//c7eCKHCZ6+E1Na+0aNI4PpZUE/" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          echo "SSH_OPTS=-i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
+
+      - name: Upload release
+        run: |
+          RELEASE="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "RELEASE=$RELEASE" >> "$GITHUB_ENV"
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${APP_ROOT}/releases/${RELEASE}'"
+          # --link-dest: file không đổi so với bản đang chạy được hard-link, chỉ gửi phần thay đổi.
+          rsync -az --delete \
+            --link-dest="${APP_ROOT}/current/" \
+            -e "ssh $SSH_OPTS" \
+            .next/standalone/ "${SERVER_USER}@${SERVER_HOST}:${APP_ROOT}/releases/${RELEASE}/"
+
+      - name: Activate release
+        run: |
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" \
+            "APP_ROOT='${APP_ROOT}' RELEASE='${RELEASE}' PM2_APP='${PM2_APP}' APP_PORT='${APP_PORT}' bash -se" <<'EOF'
+          set -euo pipefail
+          cd "$APP_ROOT"
+          # Ghi lại bản đang chạy để quay về nếu bản mới lỗi.
+          readlink current > .previous_release 2>/dev/null || : > .previous_release
+          ln -sfn "releases/$RELEASE" current.tmp
+          mv -Tf current.tmp current
+          NODE_ENV=production PORT="$APP_PORT" HOSTNAME=0.0.0.0 \
+            pm2 restart "$PM2_APP" --update-env
+          pm2 save
+          EOF
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 12); do
+            home=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$SITE_URL/" || true)
+            sitemap=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$SITE_URL/sitemap.xml" || true)
+            echo "Lần $i: / -> $home, /sitemap.xml -> $sitemap"
+            if [ "$home" = "200" ] && [ "$sitemap" = "200" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Site không trả 200 sau khi deploy"
+          exit 1
+
+      - name: Rollback on failure
+        if: failure() && env.RELEASE != ''
+        run: |
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" \
+            "APP_ROOT='${APP_ROOT}' PM2_APP='${PM2_APP}' APP_PORT='${APP_PORT}' bash -se" <<'EOF'
+          set -euo pipefail
+          cd "$APP_ROOT"
+          prev="$(cat .previous_release 2>/dev/null || true)"
+          if [ -z "$prev" ] || [ ! -d "$prev" ]; then
+            echo "::warning::Không có bản trước để quay về"
+            exit 0
+          fi
+          ln -sfn "$prev" current.tmp
+          mv -Tf current.tmp current
+          NODE_ENV=production PORT="$APP_PORT" HOSTNAME=0.0.0.0 \
+            pm2 restart "$PM2_APP" --update-env
+          pm2 save
+          echo "Đã quay về $prev"
+          pm2 logs "$PM2_APP" --lines 50 --nostream || true
+          EOF
+
+      - name: Remove old releases
+        if: success()
+        run: |
+          ssh $SSH_OPTS "${SERVER_USER}@${SERVER_HOST}" \
+            "APP_ROOT='${APP_ROOT}' KEEP='${KEEP_RELEASES}' bash -se" <<'EOF'
+          set -euo pipefail
+          cd "$APP_ROOT/releases"
+          current="$(basename "$(readlink ../current)")"
+          ls -1t | grep -vx "$current" | tail -n +"$KEEP" | xargs -r rm -rf --
+          ls -1t
+          EOF
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
