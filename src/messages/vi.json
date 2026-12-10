@@ -27,7 +27,11 @@
     "privacyPolicy": "Chính sách bảo mật thông tin khách hàng",
     "shippingPolicy": "Chính sách vận chuyển & Giao nhận",
     "returnPolicy": "Chính sách đổi trả và hoàn tiền",
-    "affiliatePolicy": "Chính sách Affiliate"
+    "affiliatePolicy": "Chính sách Affiliate",
+    "complaintPolicy": "Chính sách giải quyết khiếu nại",
+    "pricingPolicy": "Chính sách giá",
+    "paymentPolicy": "Chính sách thanh toán",
+    "termsPolicy": "Điều kiện giao dịch chung"
   },
   "home": {
     "title": "FROM THE STRESS | Thời trang chữa lành cho Gen Z",
@@ -270,45 +274,6 @@
     "welcome": "Chào mừng bạn đến với cộng đồng của sự bản lĩnh và tự do.",
     "backToHome": "← Về trang chủ"
   },
-  "privacy": {
-    "title": "Chính sách bảo mật thông tin khách hàng",
-    "desc": "Chính sách bảo mật thông tin cá nhân và dữ liệu khách hàng tại FROM THE STRESS.",
-    "h1": "CHÍNH SÁCH BẢO MẬT THÔNG TIN KHÁCH HÀNG",
-    "s1Title": "1. Thu thập thông tin",
-    "s1Desc": "Chúng tôi chỉ thu thập thông tin cần thiết để xử lý đơn hàng và liên hệ giao nhận: họ tên, số điện thoại, địa chỉ, email. Thông tin được nhập trực tiếp bởi khách hàng khi thanh toán.",
-    "s2Title": "2. Sử dụng thông tin",
-    "s2Desc": "Thông tin chỉ dùng cho mục đích xác nhận đơn hàng, giao hàng và hỗ trợ khách hàng. Chúng tôi không bán hoặc chuyển giao dữ liệu cá nhân cho bên thứ ba vì mục đích thương mại.",
-    "s3Title": "3. Bảo mật và lưu trữ",
-    "s3Desc": "Dữ liệu được lưu trữ an toàn và chỉ những nhân sự có trách nhiệm mới được truy cập. Chúng tôi áp dụng các biện pháp kỹ thuật và quy trình phù hợp để hạn chế rò rỉ thông tin.",
-    "s4Title": "4. Liên hệ",
-    "s4Desc": "Mọi thắc mắc về chính sách bảo mật hoặc yêu cầu chỉnh sửa/xóa thông tin cá nhân, vui lòng liên hệ qua thông tin trên website."
-  },
-  "returns": {
-    "title": "Chính sách đổi trả và hoàn tiền",
-    "desc": "Điều kiện đổi trả, hoàn tiền và bảo hành sản phẩm tại FROM THE STRESS.",
-    "h1": "CHÍNH SÁCH ĐỔI TRẢ VÀ HOÀN TIỀN",
-    "s1Title": "1. Điều kiện đổi trả",
-    "s1Desc": "Sản phẩm được đổi/trả trong vòng 07 ngày kể từ ngày nhận hàng, còn nguyên tem, chưa qua sử dụng hoặc giặt. Sản phẩm lỗi từ nhà sản xuất hoặc giao sai so với đơn hàng được ưu tiên xử lý đổi trả.",
-    "s2Title": "2. Các trường hợp không áp dụng đổi trả",
-    "s2Desc": "Sản phẩm đã qua sử dụng, giặt, cắt tag; đồ lót, đồ thể thao (trừ lỗi nhà sản xuất); sản phẩm khuyến mãi đặc biệt (nếu có quy định riêng). Một số nhóm hàng có thể có điều kiện riêng, vui lòng xem tại trang sản phẩm.",
-    "s3Title": "3. Quy trình đổi trả",
-    "s3Desc": "Liên hệ qua email hoặc hotline để báo lý do và gửi ảnh sản phẩm (nếu lỗi). Sau khi được xác nhận, bạn gửi hàng về địa chỉ chúng tôi cung cấp. Sau khi kiểm tra, chúng tôi sẽ đổi sản phẩm mới hoặc xử lý hoàn tiền theo chính sách.",
-    "s4Title": "4. Hoàn tiền",
-    "s4Desc": "Hoàn tiền được thực hiện trong vòng 5–7 ngày làm việc sau khi xác nhận đổi trả. Tiền được hoàn qua phương thức thanh toán ban đầu hoặc chuyển khoản theo thông tin bạn cung cấp."
-  },
-  "shipping": {
-    "title": "Chính sách vận chuyển & Giao nhận",
-    "desc": "Chính sách giao hàng, phí vận chuyển và thời gian giao nhận tại FROM THE STRESS.",
-    "h1": "CHÍNH SÁCH VẬN CHUYỂN & GIAO NHẬN",
-    "s1Title": "1. Phạm vi giao hàng",
-    "s1Desc": "Chúng tôi giao hàng toàn quốc. Đơn hàng được xử lý và giao qua đơn vị vận chuyển uy tín. Thời gian giao dự kiến từ 2–7 ngày tùy khu vực.",
-    "s2Title": "2. Phí vận chuyển",
-    "s2Desc": "Phí ship được tính theo đơn hàng. Đơn từ 500.000₫ trở lên thường được miễn phí vận chuyển (áp dụng theo chương trình hiện hành). Chi tiết phí sẽ hiển thị tại bước thanh toán.",
-    "s3Title": "3. Theo dõi đơn hàng",
-    "s3Desc": "Sau khi đặt hàng, bạn nhận email xác nhận. Nhân viên sẽ liên hệ để xác nhận và báo tiến độ giao hàng. Bạn có thể tra cứu đơn hàng qua link trong email hoặc liên hệ trực tiếp.",
-    "s4Title": "4. Giao nhận và kiểm tra",
-    "s4Desc": "Khi nhận hàng, vui lòng kiểm tra số lượng, sản phẩm và tình trạng bên ngoài. Nếu có sai sót hoặc hư hỏng, phản hồi ngay cho shipper hoặc liên hệ chúng tôi trong vòng 24–48 giờ."
-  },
   "referralPolicy": {
     "title": "Chính sách giới thiệu",
     "desc": "Chương trình giới thiệu bạn bè nhận ưu đãi giảm giá tại FROM THE STRESS.",
@@ -351,7 +316,7 @@
     "s3Title": "3. Xác nhận đơn hàng",
     "s3Content": "Sau khi đặt hàng, bạn sẽ nhận email xác nhận. Chúng tôi sẽ liên hệ để xác nhận và giao hàng trong thời gian sớm nhất.",
     "s4Title": "Phương thức thanh toán",
-    "s4Content": "Hiện tại chúng tôi áp dụng thanh toán khi nhận hàng (COD). Các hình thức chuyển khoản hoặc ví điện tử có thể được cập nhật sau."
+    "s4Content": "Thanh toán khi nhận hàng (COD) cho sản phẩm có sẵn. Đơn hàng Pre-order cần chuyển khoản đặt cọc 50%, phần còn lại thanh toán khi nhận hàng. Chi tiết xem tại Chính sách thanh toán."
   },
   "blogs": {
     "title": "Tin tức | STREETWEAR",

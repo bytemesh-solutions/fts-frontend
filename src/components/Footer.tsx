@@ -3,6 +3,7 @@ import { FooterAttribution } from "./FooterAttribution";
 import { FooterCollapsibleSection } from "./FooterCollapsibleSection";
 import { useTranslations } from "next-intl";
 import { CART_ENABLED } from "@/lib/shopConfig";
+import { ADDRESS, BUSINESS, LEGAL_NAME, TAX_CODE } from "@/lib/businessInfo";
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -24,6 +25,10 @@ export function Footer() {
       label: t("shippingPolicy"),
     },
     { href: "/chinh-sach-doi-tra", label: t("returnPolicy") },
+    { href: "/chinh-sach-thanh-toan", label: t("paymentPolicy") },
+    { href: "/chinh-sach-gia", label: t("pricingPolicy") },
+    { href: "/chinh-sach-khieu-nai", label: t("complaintPolicy") },
+    { href: "/dieu-kien-giao-dich", label: t("termsPolicy") },
     { href: "/chinh-sach-gioi-thieu", label: t("affiliatePolicy") },
   ] as const;
 
@@ -72,6 +77,19 @@ export function Footer() {
             </Link>
           ))}
         </FooterCollapsibleSection>
+      </div>
+      <div className="mx-auto max-w-[1280px] pt-4 text-xs leading-relaxed text-muted sm:text-sm">
+        <p className="font-semibold text-text">{LEGAL_NAME}</p>
+        <p>
+          MST: {TAX_CODE}
+          {BUSINESS.registrationDate &&
+            ` – Cấp ngày ${BUSINESS.registrationDate}`}
+          {BUSINESS.registrationIssuer && ` tại ${BUSINESS.registrationIssuer}`}
+        </p>
+        <p>Địa chỉ: {ADDRESS}</p>
+        <p>
+          Người đại diện: {BUSINESS.representative} – {BUSINESS.representativeTitle}
+        </p>
       </div>
       <FooterAttribution />
     </footer>
