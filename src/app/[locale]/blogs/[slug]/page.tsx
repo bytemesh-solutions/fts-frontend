@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchApi, type BlogItem } from "@/lib/api";
+import { fetchApi, isApiNotFound, type BlogItem } from "@/lib/api";
 import { BlogCard } from "@/components/BlogCard";
 import { ShareButton } from "@/components/ShareButton";
 import ReactMarkdown from "react-markdown";
@@ -30,8 +30,8 @@ async function getBlogData(
         next: { revalidate: 60 },
       },
     );
-  } catch (error: any) {
-    if (error.message === "Blog not found") notFound();
+  } catch (error) {
+    if (isApiNotFound(error)) notFound();
     console.error(`[BlogDetail Error - slug: ${slug}]:`, error);
     throw error;
   }
@@ -43,60 +43,54 @@ export async function generateMetadata({
   params: Promise<{ slug: string; locale?: string }>;
 }): Promise<Metadata> {
   const resolvedParams = await params;
-  const t = await getTranslations("blogDetails");
-  try {
-    const { blog } = await getBlogData(resolvedParams.slug);
-    const title = blog.metaTitle || blog.title;
-    const description = blog.metaDescription || blog.excerpt;
-    const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-    const localePrefix =
-      resolvedParams.locale && resolvedParams.locale !== "vi"
-        ? `/${resolvedParams.locale}`
-        : "";
-    const url = `${base}${localePrefix}/blogs/${blog.slug}`;
+  // getBlogData calls notFound() for a missing blog (real 404 status for
+  // crawlers) and rethrows other API errors so they are not served as 404s.
+  const { blog } = await getBlogData(resolvedParams.slug);
+  const title = blog.metaTitle || blog.title;
+  const description = blog.metaDescription || blog.excerpt;
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
+  const localePrefix =
+    resolvedParams.locale && resolvedParams.locale !== "vi"
+      ? `/${resolvedParams.locale}`
+      : "";
+  const url = `${base}${localePrefix}/blogs/${blog.slug}`;
 
-    return {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: {
+        vi: `${base}/blogs/${blog.slug}`,
+        en: `${base}/en/blogs/${blog.slug}`,
+      },
+    },
+    openGraph: {
       title,
       description,
-      alternates: {
-        canonical: url,
-        languages: {
-          vi: `${base}/blogs/${blog.slug}`,
-          en: `${base}/en/blogs/${blog.slug}`,
-        },
-      },
-      openGraph: {
-        title,
-        description,
-        url,
-        type: "article",
-        publishedTime: blog.publishedAt || blog.createdAt,
-        authors: [
-          typeof blog.authorId === "object"
-            ? (blog.authorId as any).name
-            : "FROM THE STRESS",
-        ],
-        images:
-          blog.ogImage || blog.thumbnail
-            ? [blog.ogImage || (blog.thumbnail as string)]
-            : [],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title,
-        description,
-        images:
-          blog.ogImage || blog.thumbnail
-            ? [blog.ogImage || (blog.thumbnail as string)]
-            : [],
-      },
-    };
-  } catch {
-    return {
-      title: t("notFoundTitle"),
-      description: t("notFoundDesc"),
-    };
-  }
+      url,
+      type: "article",
+      publishedTime: blog.publishedAt || blog.createdAt,
+      authors: [
+        typeof blog.authorId === "object"
+          ? (blog.authorId as any).name
+          : "FROM THE STRESS",
+      ],
+      images:
+        blog.ogImage || blog.thumbnail
+          ? [blog.ogImage || (blog.thumbnail as string)]
+          : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images:
+        blog.ogImage || blog.thumbnail
+          ? [blog.ogImage || (blog.thumbnail as string)]
+          : [],
+    },
+  };
 }
 
 export default async function BlogDetailPage({
@@ -106,12 +100,7 @@ export default async function BlogDetailPage({
 }) {
   const { slug, locale } = await params;
   const t = await getTranslations("blogDetails");
-  let data;
-  try {
-    data = await getBlogData(slug);
-  } catch {
-    notFound();
-  }
+  const data = await getBlogData(slug);
 
   const { blog, relatedBlogs } = data;
   const dateStr = new Date(

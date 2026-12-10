@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   fetchApi,
+  isApiNotFound,
   type Product,
   type ProductListResult,
   getProductUrl,
@@ -26,11 +27,17 @@ const OtherProductsSection = dynamic(() =>
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fromthestress.vn";
 
+/**
+ * null only when the backend says the product does not exist. Other API
+ * failures are rethrown so the page errors (5xx, Google retries later)
+ * instead of rendering a noindex "not found" page for a real product.
+ */
 async function getProduct(slug: string): Promise<Product | null> {
   try {
     return await fetchApi<Product>(`/products/${encodeURIComponent(slug)}`);
-  } catch {
-    return null;
+  } catch (error) {
+    if (isApiNotFound(error)) return null;
+    throw error;
   }
 }
 
@@ -59,8 +66,9 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { productSlug, locale } = await params;
   const product = await getProduct(productSlug);
-  const t = await getTranslations("products");
-  if (!product) return { title: t("productsTitle") };
+  // notFound() here (metadata is resolved before streaming for crawlers)
+  // gives Google a real 404 status instead of a 200 soft-404.
+  if (!product) notFound();
 
   const template =
     typeof product.templateId === "object" && product.templateId !== null

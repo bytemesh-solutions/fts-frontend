@@ -1,15 +1,35 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
+/** Error returned by the backend with an HTTP status (network failures stay plain Errors). */
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+/**
+ * True only when the backend answered 404. Any other failure (timeout,
+ * connection refused, 5xx) must NOT be treated as "not found": rendering a
+ * not-found page for those makes Google drop real pages from the index.
+ */
+export function isApiNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404;
+}
+
+const API_TIMEOUT_MS = 15_000;
+
 export async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
   const mergedInit: RequestInit = {
     next: { revalidate: 60 },
+    signal: AbortSignal.timeout(API_TIMEOUT_MS),
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   };
   const res = await fetch(`${BASE}${path}`, mergedInit);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error((err as { message?: string }).message ?? res.statusText);
+    throw new ApiError((err as { message?: string }).message ?? res.statusText, res.status);
   }
   return res.json() as Promise<T>;
 }

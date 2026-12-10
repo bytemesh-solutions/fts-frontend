@@ -3,6 +3,12 @@ import { fetchApi, getProductUrl, type Product, type ProductListResult } from '@
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://fromthestress.vn';
 
+// Built per request (not prerendered at build time, when the API may be
+// unreachable). If the API fails, the sitemap request fails with a 5xx so
+// Google keeps the sitemap it already has instead of receiving one that
+// silently lost every product and blog URL.
+export const dynamic = 'force-dynamic';
+
 async function fetchAllProducts(): Promise<Product[]> {
   const all: Product[] = [];
   for (let page = 1; ; page++) {
@@ -30,7 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/best-selling", priority: 0.8, freq: "daily" as const },
     { path: "/ve-chung-toi", priority: 0.7, freq: "monthly" as const },
     { path: "/lien-he", priority: 0.7, freq: "monthly" as const },
-    { path: "/doi-tac", priority: 0.6, freq: "monthly" as const },
     { path: "/chinh-sach-bao-mat", priority: 0.3, freq: "yearly" as const },
     { path: "/chinh-sach-doi-tra", priority: 0.3, freq: "yearly" as const },
     { path: "/chinh-sach-gioi-thieu", priority: 0.3, freq: "yearly" as const },
@@ -46,29 +51,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     alternates: getAlternates(item.path),
   }));
 
-  // 2. Fetch Dynamic Data
-  let products: Product[] = [];
-  let blogSlugs: { slug: string; updatedAt?: string }[] = [];
-  let productCategories: { slug: string; updatedAt?: string }[] = [];
-  let blogCategories: { slug: string; updatedAt?: string }[] = [];
-  let blogTags: { slug: string; updatedAt?: string }[] = [];
-
-  try {
-    const [productList, blogsData, categories, blogCats, tags] = await Promise.all([
-      fetchAllProducts(),
-      fetchApi<any>("/blogs?limit=1000"),
-      fetchApi<any[]>("/categories"),
-      fetchApi<any[]>("/blogs/categories"),
-      fetchApi<any[]>("/blogs/tags"),
-    ]);
-    products = productList;
-    blogSlugs = blogsData.blogs || [];
-    productCategories = categories;
-    blogCategories = blogCats || [];
-    blogTags = tags || [];
-  } catch (error) {
-    console.error("Sitemap data fetch failed:", error);
-  }
+  // 2. Fetch Dynamic Data — no try/catch on purpose (see `dynamic` above).
+  const [products, blogsData, productCategories, blogCats, tags] = await Promise.all([
+    fetchAllProducts(),
+    fetchApi<{ blogs?: { slug: string; updatedAt?: string }[] }>("/blogs?limit=1000"),
+    fetchApi<{ slug: string; updatedAt?: string }[]>("/categories"),
+    fetchApi<{ slug: string; updatedAt?: string }[]>("/blogs/categories"),
+    fetchApi<{ slug: string; updatedAt?: string }[]>("/blogs/tags"),
+  ]);
+  const blogSlugs = blogsData.blogs || [];
+  const blogCategories = blogCats || [];
+  const blogTags = tags || [];
 
   // 3. Map Dynamic Pages
 
