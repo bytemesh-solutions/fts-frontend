@@ -1,5 +1,5 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
-import { fetchApi, type ProductListResult, type Category, type EventItem, type Product, getProductUrl } from "@/lib/api";
+import { fetchApi, isApiNotFound, type ProductListResult, type Category, type EventItem, type Product, getProductUrl } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from "next-intl/server";
@@ -12,8 +12,10 @@ const NAV_SLUG_TO_CATEGORY_SLUG: Record<string, string> = {
 };
 const NAV_GROUPS = ["tops", "bottoms"];
 
+// No fallback: with an empty list every category slug would be mistaken for a
+// legacy product URL and end up as a 404.
 async function getCategories(): Promise<Category[]> {
-  try { return await fetchApi<Category[]>("/categories"); } catch { return []; }
+  return fetchApi<Category[]>("/categories");
 }
 
 async function getEvents(): Promise<EventItem[]> {
@@ -49,11 +51,7 @@ async function getCategoryProducts(
   }
   if (q) params.set("q", q);
   if (sort) params.set("sort", sort);
-  try {
-    return await fetchApi<ProductListResult>(`/products?${params}`);
-  } catch {
-    return { items: [], total: 0, page: 1, limit: 12, totalPages: 0 };
-  }
+  return fetchApi<ProductListResult>(`/products?${params}`);
 }
 
 type Props = {
@@ -107,8 +105,8 @@ export default async function CategoryOrRedirectPage({ params, searchParams }: P
     let product: Product | null = null;
     try {
       product = await fetchApi<Product>(`/products/${encodeURIComponent(slug)}`);
-    } catch {
-      product = null;
+    } catch (error) {
+      if (!isApiNotFound(error)) throw error;
     }
     if (!product) notFound();
     const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
