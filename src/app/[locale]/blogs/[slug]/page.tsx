@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchApi, isApiNotFound, type BlogItem } from "@/lib/api";
 import { redirectLegacyBlogSlug } from "@/lib/legacyBlogSlugs";
+import { redirectMergedBlog } from "@/lib/blogMerges";
 import { BlogCard } from "@/components/BlogCard";
 import { ShareButton } from "@/components/ShareButton";
 import ReactMarkdown from "react-markdown";
@@ -46,6 +47,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const resolvedParams = await params;
   await redirectLegacyBlogSlug(resolvedParams.slug);
+  await redirectMergedBlog(resolvedParams.slug);
   // getBlogData calls notFound() for a missing blog (real 404 status for
   // crawlers) and rethrows other API errors so they are not served as 404s.
   const { blog } = await getBlogData(resolvedParams.slug);
@@ -92,6 +94,7 @@ export default async function BlogDetailPage({
 }) {
   const { slug } = await params;
   await redirectLegacyBlogSlug(slug);
+  await redirectMergedBlog(slug);
   const t = await getTranslations("blogDetails");
   const data = await getBlogData(slug);
 
