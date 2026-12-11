@@ -62,7 +62,7 @@ export function OtherProductsSection({ products }: OtherProductsSectionProps) {
                       {p.images?.[0] ? (
                         <ImageWithSkeleton
                           src={p.images[0]}
-                          alt=""
+                          alt={p.name}
                           className="product-card__image-inner"
                         />
                       ) : null}

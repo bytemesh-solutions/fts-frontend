@@ -12,7 +12,7 @@ import { AddToCartForm } from "@/components/AddToCartForm";
 import { TrackViewItem } from "@/components/TrackViewItem";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { viOnlyAlternates, viUrl } from "@/lib/seo";
+import { toMetaDescription, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 const CountdownPrice = dynamic(() =>
   import("@/components/CountdownPrice").then((m) => m.CountdownPrice),
@@ -40,6 +40,26 @@ async function getProduct(slug: string): Promise<Product | null> {
     if (isApiNotFound(error)) return null;
     throw error;
   }
+}
+
+function getTemplate(product: Product) {
+  return typeof product.templateId === "object" && product.templateId !== null
+    ? product.templateId
+    : null;
+}
+
+/**
+ * Meta description. Template copy is shared by many products, so when the
+ * product has no copy of its own, prefix its name and price to keep every
+ * product's snippet distinct.
+ */
+function productMetaDescription(product: Product): string {
+  if (product.metaDescription?.trim()) return toMetaDescription(product.metaDescription, 170);
+  if (product.description?.trim()) return toMetaDescription(product.description);
+  const price = new Intl.NumberFormat("vi-VN").format(product.finalPrice ?? product.price);
+  const lead = `${product.name} – ${price}₫.`;
+  const templateCopy = getTemplate(product)?.description;
+  return toMetaDescription(templateCopy ? `${lead} ${templateCopy}` : `Mua ${lead} Streetwear FROM THE STRESS.`);
 }
 
 async function getOtherProductsByNavGroup(
@@ -71,21 +91,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // gives Google a real 404 status instead of a 200 soft-404.
   if (!product) notFound();
 
-  const template =
-    typeof product.templateId === "object" && product.templateId !== null
-      ? product.templateId
-      : null;
-  const description = template?.description || product.description;
-  const title = `${product.name} | STREETWEAR`;
-  const desc =
-    description?.slice(0, 160) ??
-    `Mua ${product.name} - ${new Intl.NumberFormat("vi-VN").format(product.price)}₫`;
+  const pageTitle = product.metaTitle?.trim() || product.name;
+  const title = `${pageTitle} | FROM THE STRESS`;
+  const desc = productMetaDescription(product);
   const image = product.images?.[0];
   const canonicalPath = getProductUrl(product);
   const url = viUrl(canonicalPath);
 
   return {
-    title: product.name,
+    // The layout title template appends "| FROM THE STRESS".
+    title: pageTitle,
     description: desc,
     alternates: viOnlyAlternates(canonicalPath),
     openGraph: {
@@ -117,11 +132,15 @@ export default async function ProductDetailPage({ params }: Props) {
   const categoryName = category?.name ?? null;
   const navGroup = category?.navGroup ?? "";
 
-  const template =
-    typeof product.templateId === "object" && product.templateId !== null
-      ? product.templateId
-      : null;
-  const description = template?.description || product.description;
+  const template = getTemplate(product);
+  // Product-specific copy first (unique per page), then the shared template
+  // copy (material, care). Skip the template copy if it is the same text.
+  const ownDescription = product.description?.trim() || "";
+  const templateDescription = template?.description?.trim() || "";
+  const descriptionBlocks = [ownDescription, templateDescription].filter(
+    (d, i, all) => d && all.indexOf(d) === i,
+  );
+  const description = descriptionBlocks.join("\n\n");
   const sizeChart = template?.sizeChart || product.sizeChart;
 
   const otherProducts =
@@ -136,17 +155,19 @@ export default async function ProductDetailPage({ params }: Props) {
     .toISOString()
     .split("T")[0];
   const productUrl = `${SITE_URL}${getProductUrl(product)}`;
-  const lowPrice = product.finalPrice ?? product.price;
-  const highPrice = product.compareAtPrice ?? lowPrice;
-  const sizeCount = product.sizes?.length || 1;
-  const colorCount = product.colors?.length || 1;
+  const price = product.finalPrice ?? product.price;
+  const availability = product.preOrder
+    ? "https://schema.org/PreOrder"
+    : isSoldOut
+      ? "https://schema.org/OutOfStock"
+      : "https://schema.org/InStock";
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${productUrl}/#product`,
     name: product.name,
-    ...(description ? { description: description.slice(0, 500) } : {}),
+    ...(description ? { description: toMetaDescription(description, 500) } : {}),
     ...(product.images.length > 0 ? { image: product.images } : {}),
     sku: product.slug,
     brand: { "@type": "Brand", name: "FROM THE STRESS [F.T.S]" },
@@ -160,19 +181,19 @@ export default async function ProductDetailPage({ params }: Props) {
           })),
         }
       : {}),
+    // One price for every size/colour, so a single Offer. The previous
+    // AggregateOffer used compareAtPrice (0 by default) as highPrice, which
+    // put highPrice below lowPrice.
     offers: {
-      "@type": "AggregateOffer",
+      "@type": "Offer",
       url: productUrl,
       priceCurrency: "VND",
-      lowPrice,
-      highPrice,
-      offerCount: String(sizeCount * colorCount),
+      price,
       priceValidUntil,
-      availability: isSoldOut
-        ? "https://schema.org/OutOfStock"
-        : "https://schema.org/InStock",
+      availability,
       itemCondition: "https://schema.org/NewCondition",
-      seller: { "@id": `${SITE_URL}/#organization` },
+      // Inline: no Organization node with this @id exists on the page.
+      seller: { "@type": "Organization", name: "FROM THE STRESS", url: SITE_URL },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "VND" },
@@ -205,11 +226,36 @@ export default async function ProductDetailPage({ params }: Props) {
     },
   };
 
+  const breadcrumbItems = [
+    { name: tp("productsTitle"), url: `${SITE_URL}/san-pham` },
+    ...(navGroup
+      ? [{ name: navGroup, url: `${SITE_URL}/san-pham/${navGroup.toLowerCase()}` }]
+      : []),
+    ...(category?.slug && category.slug !== navGroup.toLowerCase()
+      ? [{ name: categoryName ?? category.slug, url: `${SITE_URL}/san-pham/${category.slug}` }]
+      : []),
+    { name: product.name, url: productUrl },
+  ];
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbItems.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <TrackViewItem
         itemId={product._id}
@@ -252,14 +298,16 @@ export default async function ProductDetailPage({ params }: Props) {
             productName={product.name}
           />
           <div>
-            <h1 className="font-display mb-2 text-2xl sm:text-3xl flex items-start gap-3 flex-col">
-              {product.name}
+            {/* The sold-out badge sits outside the h1 so the heading Google
+                reads is the product name only. */}
+            <div className="mb-2 flex flex-col items-start gap-3">
+              <h1 className="font-display m-0 text-2xl sm:text-3xl">{product.name}</h1>
               {isSoldOut ? (
                 <span className="rounded bg-red-600 px-2 py-1 text-sm font-bold text-white shadow-sm">
                   {td("soldOut")}
                 </span>
               ) : null}
-            </h1>
+            </div>
             {product.eventDiscount?.status === "upcoming" &&
             product.eventDiscount.discountedPrice != null &&
             product.eventDiscount.startDate ? (
