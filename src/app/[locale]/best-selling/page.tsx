@@ -1,6 +1,7 @@
 import {
   fetchApi,
   fetchBestSellingProducts,
+  getProductUrl,
   sortProductsBySoldOut,
   type ProductListResult,
   type Category,
@@ -8,7 +9,7 @@ import {
 } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { Metadata } from "next";
-import { viOnlyAlternates, viUrl } from "@/lib/seo";
+import { collectionLd, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -56,13 +57,14 @@ export async function generateMetadata({
   const canonicalUrl = viUrl("/best-selling");
 
   return {
-    title: "Best Selling Items",
-    description: "Những sản phẩm streetwear bán chạy nhất của chúng tôi - hoodie, tee, jogger, sneaker.",
+    title: "Sản phẩm bán chạy",
+    description:
+      "Những mẫu áo thun boxy, oversize và quần short streetwear bán chạy nhất của FROM THE STRESS, được cộng đồng Gen Z chọn nhiều nhất.",
     alternates: viOnlyAlternates("/best-selling"),
     openGraph: {
       url: canonicalUrl,
-      title: "Best Sellers | STREETWEAR",
-      description: "Những sản phẩm bán chạy nhất hiện tại.",
+      title: "Sản phẩm bán chạy | FROM THE STRESS",
+      description: "Những mẫu streetwear bán chạy nhất của FROM THE STRESS.",
       images: [
         {
           url: "/images/og_image.jpg",
@@ -90,6 +92,19 @@ export default async function BestSellingPage({
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            collectionLd(
+              "/best-selling",
+              "Sản phẩm bán chạy",
+              "Những mẫu streetwear bán chạy nhất của FROM THE STRESS.",
+              result.items.map((p) => ({ name: p.name, path: getProductUrl(p) })),
+            ),
+          ),
+        }}
+      />
       <h1 className="font-display mb-6 text-2xl tracking-wide sm:text-3xl text-accent">
         BEST SELLING ITEMS
       </h1>

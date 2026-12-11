@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { SITE_URL, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL, viOnlyAlternates, viUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchApi, isApiNotFound, type BlogItem } from "@/lib/api";
@@ -116,7 +116,9 @@ export default async function BlogDetailPage({
   // Build JSON-LD Schemas
   const baseUrl = SITE_URL;
   const articleUrl = viUrl(`/blogs/${blog.slug}`);
-  const wordCount = blog.content ? blog.content.split(/\s+/).length : 0;
+  const wordCount = blog.content
+    ? blog.content.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length
+    : 0;
 
   const blogPostingSchema = {
     "@context": "https://schema.org",
@@ -131,17 +133,16 @@ export default async function BlogDetailPage({
     wordCount,
     ...(categoryName ? { articleSection: categoryName } : {}),
     inLanguage: "vi-VN",
-    author: {
-      "@type": "Person",
-      name: authorName,
-    },
+    // Posts without a linked author are written by the brand itself.
+    author:
+      typeof blog.authorId === "object"
+        ? { "@type": "Person", name: authorName }
+        : { "@type": "Organization", name: BRAND_NAME, url: baseUrl },
     publisher: {
       "@type": "Organization",
-      name: "FROM THE STRESS",
-      logo: {
-        "@type": "ImageObject",
-        url: `${baseUrl}/ftsshop.png`,
-      },
+      name: BRAND_NAME,
+      // /ftsshop.png does not exist (404).
+      logo: { "@type": "ImageObject", url: BRAND_LOGO_URL },
     },
     datePublished: blog.publishedAt || blog.createdAt,
     dateModified: blog.updatedAt || blog.createdAt,
@@ -220,7 +221,17 @@ export default async function BlogDetailPage({
   }
 
   // Quill outputs &nbsp; instead of regular spaces which causes word-wrap bugs
-  const rawContent = blog.content.replace(/&nbsp;/g, " ");
+  // Some posts start with their own <h1>, usually a copy of the title, which
+  // gave the page two H1s. The page title is the only H1: drop a body H1 that
+  // repeats it and turn any other into an h2.
+  const normalize = (html: string) =>
+    html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const titleKey = normalize(blog.title);
+  const rawContent = blog.content
+    .replace(/&nbsp;/g, " ")
+    .replace(/<h1(\s[^>]*)?>([\s\S]*?)<\/h1>/gi, (_m, attrs = "", inner: string) =>
+      normalize(inner) === titleKey ? "" : `<h2${attrs}>${inner}</h2>`,
+    );
 
   const parsedContent = isHtmlContent(rawContent)
     ? injectHeadingIds(

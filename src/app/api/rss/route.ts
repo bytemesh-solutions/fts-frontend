@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
+import { SITE_URL as SITE } from "@/lib/seo";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fromthestress.com";
 
 function escapeXml(str: string): string {
   return str
@@ -63,7 +63,7 @@ export async function GET() {
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE}/api/rss" rel="self" type="application/rss+xml" />
     <image>
-      <url>${SITE}/ftsshop.png</url>
+      <url>${SITE}/favicon/android-chrome-192x192.png</url>
       <title>FROM THE STRESS</title>
       <link>${SITE}</link>
     </image>

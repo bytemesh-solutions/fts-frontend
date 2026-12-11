@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { viOnlyAlternates } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Vouchers Collector | STREETWEAR",
-  description: "Chơi mini game để nhận thêm voucher ưu đãi mua hàng.",
+  title: "Săn voucher giảm giá",
+  description:
+    "Chơi mini game của FROM THE STRESS để nhận thêm voucher giảm giá khi mua áo thun và quần streetwear.",
+  alternates: viOnlyAlternates("/vouchers-collector"),
   openGraph: {
     images: [{ url: "/images/og_voucher.jpg", alt: "Vouchers Collector" }],
   },
