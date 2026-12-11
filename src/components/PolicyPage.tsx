@@ -2,22 +2,17 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { POLICY_EFFECTIVE_DATE, type Policy } from "@/content/policies";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-
-export function policyMetadata(policy: Policy, locale?: string): Metadata {
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
-  const url = `${SITE_URL}${localePrefix}${policy.path}`;
+// `_locale` is kept so callers do not change if policies get translated.
+export function policyMetadata(policy: Policy, _locale?: string): Metadata {
+  // Policies are published in Vietnamese only (the /en page shows the same
+  // text with a notice), so every locale points to the Vietnamese URL.
+  const url = viUrl(policy.path);
   return {
     title: policy.title,
     description: policy.description,
-    alternates: {
-      canonical: url,
-      languages: {
-        vi: `${SITE_URL}${policy.path}`,
-        en: `${SITE_URL}/en${policy.path}`,
-      },
-    },
+    alternates: viOnlyAlternates(policy.path),
     openGraph: {
       url,
       images: [{ url: policy.ogImage, width: 1200, height: 630, alt: policy.title }],

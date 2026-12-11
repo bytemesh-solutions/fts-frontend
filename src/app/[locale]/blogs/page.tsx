@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { viUrl } from "@/lib/seo";
 import { fetchApi, type BlogCategory, type Tag } from "@/lib/api";
 import { BlogGrid } from "@/components/BlogGrid";
 import { getTranslations } from 'next-intl/server';
@@ -10,39 +11,26 @@ export async function generateMetadata({
   params: Promise<{ locale?: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { locale } = await params;
   const rawSearchParams = await searchParams;
   const t = await getTranslations("blogs");
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
-
-  // Xây dựng URL canonical sạch (giữ lại category/tag nếu có, loại bỏ các tham số phân trang/tìm kiếm)
-  const canonicalBase = `${base}${localePrefix}/blogs`;
-  const urlObj = new URL(canonicalBase);
-
-  let filterSuffix = "";
+  // Canonical sạch, luôn về bản tiếng Việt: giữ category (trang chủ đề có
+  // giá trị riêng), bỏ phân trang/tìm kiếm. Trang tag mỏng và trùng với
+  // category nên noindex (vẫn follow để Google đi tiếp vào bài viết).
+  const urlObj = new URL(viUrl("/blogs"));
   if (typeof rawSearchParams.category === "string") {
     urlObj.searchParams.set("category", rawSearchParams.category);
-    filterSuffix = `?category=${rawSearchParams.category}`;
   } else if (typeof rawSearchParams.tag === "string") {
     urlObj.searchParams.set("tag", rawSearchParams.tag);
-    filterSuffix = `?tag=${rawSearchParams.tag}`;
   }
 
   const canonicalUrl = urlObj.toString();
-  const isSearch = !!rawSearchParams.search;
+  const noIndex = !!rawSearchParams.search || typeof rawSearchParams.tag === "string";
 
   return {
     title: t("title"),
     description: t("desc"),
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        vi: `${base}/blogs${filterSuffix}`,
-        en: `${base}/en/blogs${filterSuffix}`,
-      },
-    },
-    robots: isSearch ? { index: false, follow: true } : { index: true, follow: true },
+    alternates: { canonical: canonicalUrl },
+    robots: noIndex ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       url: canonicalUrl,
       images: [

@@ -21,10 +21,15 @@ async function fetchAllProducts(): Promise<Product[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
+  // hreflang only for pages that are genuinely translated into English.
+  // Products, blogs, categories, listings and policies exist only in
+  // Vietnamese; their /en routes canonicalize to the Vietnamese URL.
+  const TRANSLATED_PATHS = new Set(["", "/ve-chung-toi", "/lien-he", "/huong-dan-mua-hang", "/chinh-sach-gioi-thieu"]);
   const getAlternates = (path: string) => ({
     languages: {
       vi: `${BASE}${path}`,
       en: `${BASE}/en${path}`,
+      "x-default": `${BASE}${path}`,
     },
   });
 
@@ -52,20 +57,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: item.freq,
     priority: item.priority,
-    alternates: getAlternates(item.path),
+    ...(TRANSLATED_PATHS.has(item.path) ? { alternates: getAlternates(item.path) } : {}),
   }));
 
   // 2. Fetch Dynamic Data — no try/catch on purpose (see `dynamic` above).
-  const [products, blogsData, productCategories, blogCats, tags] = await Promise.all([
+  const [products, blogsData, productCategories, blogCats] = await Promise.all([
     fetchAllProducts(),
     fetchApi<{ blogs?: { slug: string; updatedAt?: string }[] }>("/blogs?limit=1000"),
     fetchApi<{ slug: string; updatedAt?: string }[]>("/categories"),
     fetchApi<{ slug: string; updatedAt?: string }[]>("/blogs/categories"),
-    fetchApi<{ slug: string; updatedAt?: string }[]>("/blogs/tags"),
   ]);
   const blogSlugs = blogsData.blogs || [];
   const blogCategories = blogCats || [];
-  const blogTags = tags || [];
 
   // 3. Map Dynamic Pages
 
@@ -79,7 +82,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.updatedAt ? new Date(p.updatedAt) : now,
       changeFrequency: "weekly",
       priority: 0.8,
-      alternates: getAlternates(path),
     };
   });
 
@@ -89,7 +91,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: c.updatedAt ? new Date(c.updatedAt) : now,
     changeFrequency: "daily",
     priority: 0.8,
-    alternates: getAlternates(`/san-pham/${c.slug}`),
   }));
 
   // Special Nav Groups
@@ -98,7 +99,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: "daily",
     priority: 0.7,
-    alternates: getAlternates(`/san-pham/${slug}`),
   }));
 
   // Blogs Detail
@@ -107,7 +107,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: b.updatedAt ? new Date(b.updatedAt) : now,
     changeFrequency: "weekly",
     priority: 0.7,
-    alternates: getAlternates(`/blogs/${b.slug}`),
   }));
 
   // Blog Categories
@@ -116,17 +115,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: c.updatedAt ? new Date(c.updatedAt) : now,
     changeFrequency: "weekly",
     priority: 0.6,
-    alternates: getAlternates(`/blogs?category=${c.slug}`),
   }));
 
-  // Blog Tags
-  const blogTagPages: MetadataRoute.Sitemap = blogTags.map((t) => ({
-    url: `${BASE}/blogs?tag=${t.slug}`,
-    lastModified: t.updatedAt ? new Date(t.updatedAt) : now,
-    changeFrequency: "weekly",
-    priority: 0.5,
-    alternates: getAlternates(`/blogs?tag=${t.slug}`),
-  }));
+  // Blog tag pages (/blogs?tag=…) are noindex: thin and overlapping with
+  // categories, so they are deliberately left out of the sitemap.
 
   return [
     ...staticPages,
@@ -135,6 +127,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...specialNavPages,
     ...blogPages,
     ...blogCategoryPages,
-    ...blogTagPages,
   ];
 }

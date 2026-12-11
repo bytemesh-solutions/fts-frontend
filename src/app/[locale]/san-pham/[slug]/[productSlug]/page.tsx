@@ -12,6 +12,7 @@ import { AddToCartForm } from "@/components/AddToCartForm";
 import { TrackViewItem } from "@/components/TrackViewItem";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
 const CountdownPrice = dynamic(() =>
   import("@/components/CountdownPrice").then((m) => m.CountdownPrice),
@@ -64,7 +65,7 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { productSlug, locale } = await params;
+  const { productSlug } = await params;
   const product = await getProduct(productSlug);
   // notFound() here (metadata is resolved before streaming for crawlers)
   // gives Google a real 404 status instead of a 200 soft-404.
@@ -80,21 +81,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description?.slice(0, 160) ??
     `Mua ${product.name} - ${new Intl.NumberFormat("vi-VN").format(product.price)}₫`;
   const image = product.images?.[0];
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
   const canonicalPath = getProductUrl(product);
-  const url = `${base}${localePrefix}${canonicalPath}`;
+  const url = viUrl(canonicalPath);
 
   return {
     title: product.name,
     description: desc,
-    alternates: {
-      canonical: url,
-      languages: {
-        vi: `${base}${canonicalPath}`,
-        en: `${base}/en${canonicalPath}`,
-      },
-    },
+    alternates: viOnlyAlternates(canonicalPath),
     openGraph: {
       title,
       description: desc,

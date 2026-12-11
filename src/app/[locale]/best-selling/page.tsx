@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { Metadata } from "next";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -50,24 +51,14 @@ export async function generateMetadata({
   params: Promise<{ locale?: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { locale } = await params;
   const rawSearchParams = await searchParams;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
-
-  // Xây dựng URL canonical sạch (giữ lại danh mục nếu có, loại bỏ các tham số lọc khác)
-  const canonicalUrl = `${base}${localePrefix}/best-selling`;
+  // Canonical sạch: bỏ mọi tham số lọc, luôn trỏ về bản tiếng Việt.
+  const canonicalUrl = viUrl("/best-selling");
 
   return {
     title: "Best Selling Items",
     description: "Những sản phẩm streetwear bán chạy nhất của chúng tôi - hoodie, tee, jogger, sneaker.",
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        vi: `${base}/best-selling`,
-        en: `${base}/en/best-selling`,
-      },
-    },
+    alternates: viOnlyAlternates("/best-selling"),
     openGraph: {
       url: canonicalUrl,
       title: "Best Sellers | STREETWEAR",

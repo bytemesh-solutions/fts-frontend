@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { Metadata } from "next";
+import { viOnlyAlternates, viUrl } from "@/lib/seo";
 
 function normalizeParams(
   raw: Record<string, string | string[] | undefined>,
@@ -62,24 +63,19 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string; locale?: string }>;
 }): Promise<Metadata> {
-  const { category, locale } = await params;
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
-  const localePrefix = locale && locale !== "vi" ? `/${locale}` : "";
+  const { category } = await params;
   const categories = await getCategories();
   const cat = categories.find((c) => c.slug === category);
   const label = cat?.name ?? (category.charAt(0).toUpperCase() + category.slice(1));
-  const url = `${base}${localePrefix}/best-selling/${category}`;
+  const path = `/best-selling/${category}`;
   return {
     title: `Best Selling ${label} | FROM THE STRESS`,
     description: `Những sản phẩm ${label} bán chạy nhất - streetwear phong cách từ FROM THE STRESS.`,
-    alternates: {
-      canonical: url,
-      languages: {
-        vi: `${base}/best-selling/${category}`,
-        en: `${base}/en/best-selling/${category}`,
-      },
-    },
-    openGraph: { url, images: [{ url: "/images/og_image.jpg", width: 1200, height: 630 }] },
+    alternates: viOnlyAlternates(path),
+    // Same products as /san-pham/{category}, only sorted by sales: keep it
+    // for shoppers but out of the index so it does not compete with the category.
+    robots: { index: false, follow: true },
+    openGraph: { url: viUrl(path), images: [{ url: "/images/og_image.jpg", width: 1200, height: 630 }] },
   };
 }
 

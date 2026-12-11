@@ -19,6 +19,7 @@ function truncateWords(
 type CategoryGroup = {
   id: string;
   name: string;
+  href: string;
   products: Product[];
   minPrice: number;
   maxPrice: number;
@@ -163,7 +164,7 @@ export function UpcomingCategoryRow({ group, imageLeft }: Props) {
             </div>
           </div>
           <Link
-            href={`/san-pham/${group.id}?preOrder=true`}
+            href={group.href}
             className="collections-section__cta inline-flex items-center justify-center rounded-full bg-text px-6 py-3 font-semibold text-bg transition-opacity hover:opacity-80"
           >
             Xem tất cả {group.name}
