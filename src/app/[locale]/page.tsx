@@ -17,7 +17,7 @@ import type { PromoSlide } from "@/components/PromoSlider";
 import { CollectionsSection } from "@/components/CollectionsSection";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { organizationLd } from "@/lib/seo";
+import { OG_BASE, organizationLd, webSiteLd } from "@/lib/seo";
 
 // const BannerSlider = dynamic(
 //   () => import("@/components/BannerSlider").then((m) => m.BannerSlider),
@@ -57,14 +57,14 @@ export async function generateMetadata({
       },
     },
     openGraph: {
+      ...OG_BASE,
       url,
-      type: "website",
       images: [
         {
           url: "/images/og_image.jpg",
           width: 1200,
           height: 630,
-          alt: "FROM THE STRESS",
+          alt: "From the Stress – thời trang chữa lành cho Gen Z",
         },
       ],
     },
@@ -236,22 +236,6 @@ async function BrandsSection() {
 
 //rebuild
 
-const webSiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "FROM THE STRESS",
-  url: SITE_URL,
-  description:
-    "FROM THE STRESS – thương hiệu thời trang chữa lành của người trẻ Việt. Biến áp lực thành bản sắc và sức mạnh tinh thần.",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${SITE_URL}/san-pham?q={search_term_string}`,
-    },
-    "query-input": "required name=search_term_string",
-  },
-};
 
 function buildPromoSlides(events: readonly EventItem[]): readonly PromoSlide[] {
   return events
@@ -281,7 +265,7 @@ export default async function HomePage() {
       <h1 className="sr-only">{t("h1")}</h1>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteLd()) }}
       />
       <script
         type="application/ld+json"

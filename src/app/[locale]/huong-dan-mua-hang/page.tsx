@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from 'next-intl/server';
+import { OG_BASE } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale?: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale?: 
       },
     },
     openGraph: {
+      ...OG_BASE,
       url,
-      type: "website",
       images: [
         {
           url: "/images/og_image.jpg",

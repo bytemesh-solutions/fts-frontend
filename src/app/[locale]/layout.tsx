@@ -65,9 +65,7 @@ export const metadata: Metadata = {
   },
   manifest: "/favicon/site.webmanifest",
   openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: SITE_NAME,
+    ...OG_BASE,
     description: DEFAULT_DESC,
     images: [
       { url: "/images/og_image.jpg", width: 1200, height: 630, alt: SITE_NAME },
@@ -84,6 +82,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
+import { OG_BASE } from "@/lib/seo";
 
 export default async function RootLayout({
   children,

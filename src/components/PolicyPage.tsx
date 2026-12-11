@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { POLICY_EFFECTIVE_DATE, type Policy } from "@/content/policies";
-import { viOnlyAlternates, viUrl } from "@/lib/seo";
+import { OG_BASE, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 // `_locale` is kept so callers do not change if policies get translated.
 export function policyMetadata(policy: Policy, _locale?: string): Metadata {
@@ -14,6 +14,7 @@ export function policyMetadata(policy: Policy, _locale?: string): Metadata {
     description: policy.description,
     alternates: viOnlyAlternates(policy.path),
     openGraph: {
+      ...OG_BASE,
       url,
       images: [{ url: policy.ogImage, width: 1200, height: 630, alt: policy.title }],
     },

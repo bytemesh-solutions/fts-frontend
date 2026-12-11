@@ -8,7 +8,7 @@ import {
 } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { Metadata } from "next";
-import { viOnlyAlternates, viUrl } from "@/lib/seo";
+import { OG_BASE, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 function normalizeParams(
   raw: Record<string, string | string[] | undefined>,
@@ -75,7 +75,7 @@ export async function generateMetadata({
     // Same products as /san-pham/{category}, only sorted by sales: keep it
     // for shoppers but out of the index so it does not compete with the category.
     robots: { index: false, follow: true },
-    openGraph: { url: viUrl(path), images: [{ url: "/images/og_image.jpg", width: 1200, height: 630 }] },
+    openGraph: { ...OG_BASE, url: viUrl(path), images: [{ url: "/images/og_image.jpg", width: 1200, height: 630 }] },
   };
 }
 
