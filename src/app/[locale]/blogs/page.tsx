@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
+import { OG_BASE, pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
 import { fetchApi, type BlogCategory, type Tag } from "@/lib/api";
 import { BlogGrid } from "@/components/BlogGrid";
 import { getTranslations } from 'next-intl/server';
@@ -34,6 +34,7 @@ export async function generateMetadata({
     alternates: { canonical: canonicalUrl },
     robots: noIndex ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
+      ...OG_BASE,
       url: canonicalUrl,
       images: [
         {

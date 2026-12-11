@@ -13,7 +13,7 @@ import { AddToCartForm } from "@/components/AddToCartForm";
 import { TrackViewItem } from "@/components/TrackViewItem";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { toMetaDescription, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { BRAND_NAME, OG_BASE, toMetaDescription, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 const CountdownPrice = dynamic(() =>
   import("@/components/CountdownPrice").then((m) => m.CountdownPrice),
@@ -105,6 +105,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: desc,
     alternates: viOnlyAlternates(canonicalPath),
     openGraph: {
+      ...OG_BASE,
       title,
       description: desc,
       images: image ? [{ url: image, alt: product.name }] : undefined,
@@ -171,7 +172,7 @@ export default async function ProductDetailPage({ params }: Props) {
     ...(description ? { description: toMetaDescription(description, 500) } : {}),
     ...(product.images.length > 0 ? { image: product.images } : {}),
     sku: product.slug,
-    brand: { "@type": "Brand", name: "FROM THE STRESS [F.T.S]" },
+    brand: { "@type": "Brand", name: BRAND_NAME },
     ...(product.colors?.length ? { color: product.colors.join(", ") } : {}),
     ...(otherProducts.length > 0
       ? {
@@ -194,7 +195,7 @@ export default async function ProductDetailPage({ params }: Props) {
       availability,
       itemCondition: "https://schema.org/NewCondition",
       // Inline: no Organization node with this @id exists on the page.
-      seller: { "@type": "Organization", name: "FROM THE STRESS", url: SITE_URL },
+      seller: { "@type": "Organization", name: BRAND_NAME, url: SITE_URL },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "VND" },

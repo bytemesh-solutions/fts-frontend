@@ -4,7 +4,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { breadcrumbLd, collectionLd, pageNumber, pageTitleSuffix, toMetaDescription, viUrl, withPage } from "@/lib/seo";
+import { breadcrumbLd, collectionLd, OG_BASE, pageNumber, pageTitleSuffix, toMetaDescription, viUrl, withPage } from "@/lib/seo";
 import { getListingSeo } from "@/lib/categorySeo";
 
 const NAV_SLUG_TO_CATEGORY_SLUG: Record<string, string> = {
@@ -84,6 +84,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...OG_BASE,
       url,
       title: `${seo.title} | FROM THE STRESS`,
       description,

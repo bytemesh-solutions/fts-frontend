@@ -1,3 +1,5 @@
+import { BUSINESS } from "./businessInfo";
+
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://fromthestress.vn";
 
 /**
@@ -47,26 +49,105 @@ export function toMetaDescription(text: string | undefined, max = 155): string {
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
 }
 
-export const BRAND_NAME = "FROM THE STRESS";
+/**
+ * Brand name as Google should show it (site name, Organization, publisher).
+ * The logo and page titles keep the all-caps styling; structured data uses
+ * the readable form, with the other spellings people use as alternates.
+ */
+export const BRAND_NAME = "From the Stress";
+export const BRAND_ALTERNATE_NAMES = ["FROM THE STRESS", "FTS", "F.T.S", "fromthestress.vn"];
 export const BRAND_LOGO_URL = `${SITE_URL}/logo/from_the_stress_big_logo_black.webp`;
 
-/** Profiles linked from the site footer; used as Organization.sameAs. */
-const SOCIAL_PROFILES = [
-  "https://facebook.com/fromthestress",
+/**
+ * Official profiles, used as Organization.sameAs. Keep these in step with the
+ * real handles: a sameAs that 404s weakens the brand entity instead of
+ * confirming it. If the TikTok handle is renamed, update it here.
+ */
+export const SOCIAL_PROFILES = [
+  "https://www.facebook.com/fromthestress",
   "https://www.instagram.com/fromthestress.official/",
-  "https://tiktok.com/@fromthestress",
+  "https://www.tiktok.com/@fromthestress_offcial",
 ];
 
-/** Organization node for the homepage (brand knowledge panel, logo). */
+/**
+ * Open Graph fields shared by every page. Next.js replaces the layout's
+ * `openGraph` object when a page sets its own, so each page spreads this in
+ * to keep og:site_name (one of the signals for Google's site name).
+ */
+export const OG_BASE = {
+  siteName: BRAND_NAME,
+  locale: "vi_VN",
+  type: "website",
+} as const;
+
+/** E.164 form of the hotline, e.g. "085 378 3578" -> "+84853783578". */
+function e164(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("0") ? `+84${digits.slice(1)}` : `+${digits}`;
+}
+
+/** WebSite node for the homepage: the main input for Google's site name. */
+export function webSiteLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: BRAND_NAME,
+    alternateName: BRAND_ALTERNATE_NAMES,
+    url: `${SITE_URL}/`,
+    inLanguage: "vi-VN",
+    description:
+      "From the Stress – local brand thời trang chữa lành cho Gen Z tại TP.HCM. Biến áp lực thành bản sắc và sức mạnh tinh thần.",
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/san-pham?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+/**
+ * Organization node for the homepage (brand entity, logo, contact details).
+ * Contact details come from businessInfo so the site, the footer and the
+ * structured data always agree.
+ */
 export function organizationLd() {
+  const telephone = e164(BUSINESS.phone);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: BRAND_NAME,
-    alternateName: ["F.T.S", "FTS"],
-    url: SITE_URL,
+    alternateName: BRAND_ALTERNATE_NAMES,
+    legalName: BUSINESS.legalName,
+    taxID: BUSINESS.taxCode,
+    url: `${SITE_URL}/`,
     logo: BRAND_LOGO_URL,
+    slogan: "From the Stress to the Best",
+    description:
+      "Local brand thời trang chữa lành cho Gen Z tại TP.HCM: áo thun boxy, baby tee, oversize và quần streetwear.",
+    email: BUSINESS.email,
+    telephone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Tầng trệt, số 55 Hiệp Nhất",
+      addressLocality: "Phường Tân Sơn Nhất",
+      addressRegion: "Thành phố Hồ Chí Minh",
+      addressCountry: "VN",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone,
+      email: BUSINESS.email,
+      areaServed: "VN",
+      availableLanguage: ["vi", "en"],
+    },
+    founder: { "@type": "Person", name: BUSINESS.representative },
     sameAs: SOCIAL_PROFILES,
   };
 }

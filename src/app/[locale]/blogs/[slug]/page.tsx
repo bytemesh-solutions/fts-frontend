@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { BRAND_LOGO_URL, BRAND_NAME, SITE_URL, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { BRAND_LOGO_URL, BRAND_NAME, OG_BASE, SITE_URL, viOnlyAlternates, viUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchApi, isApiNotFound, type BlogItem } from "@/lib/api";
@@ -60,6 +60,7 @@ export async function generateMetadata({
     description,
     alternates: viOnlyAlternates(`/blogs/${blog.slug}`),
     openGraph: {
+      ...OG_BASE,
       title,
       description,
       url,

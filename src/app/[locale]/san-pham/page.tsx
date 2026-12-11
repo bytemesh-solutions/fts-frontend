@@ -3,7 +3,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from "next";
-import { collectionLd, pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
+import { collectionLd, OG_BASE, pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -71,6 +71,7 @@ export async function generateMetadata({
     alternates: { canonical: canonicalUrl },
     robots: isSearch ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
+      ...OG_BASE,
       url: canonicalUrl,
       title: `${t("productsTitle")} | STREETWEAR`,
       description: t("productsDesc"),

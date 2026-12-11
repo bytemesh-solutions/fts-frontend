@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { getTranslations } from "next-intl/server";
+import { OG_BASE } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -26,8 +27,8 @@ export async function generateMetadata({
       },
     },
     openGraph: {
+      ...OG_BASE,
       url,
-      type: "website",
       images: [
         {
           url: "/images/og_image.jpg",
