@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   fetchApi,
   isApiNotFound,
@@ -378,10 +379,17 @@ export default async function ProductDetailPage({ params }: Props) {
             )}
             {sizeChart && (
               <div className="mt-8 text-center">
-                <img
+                {/* Size charts are uploaded as ~2000px PNGs (600+ KB). next/image
+                    serves a resized WebP/AVIF, and lazily (below the fold). The
+                    width/height only set the ratio; height:auto keeps the real one. */}
+                <Image
                   src={sizeChart}
-                  alt={`Size Chart - ${product.name}`}
-                  className="mx-auto max-w-full h-auto rounded-lg shadow-sm"
+                  alt={`Bảng size ${product.name}`}
+                  width={1000}
+                  height={1000}
+                  sizes="(max-width: 768px) 100vw, 800px"
+                  style={{ width: "100%", height: "auto" }}
+                  className="mx-auto max-w-full rounded-lg shadow-sm"
                 />
               </div>
             )}

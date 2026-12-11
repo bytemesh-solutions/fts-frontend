@@ -9,7 +9,7 @@ import {
 } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { Metadata } from "next";
-import { collectionLd, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { collectionLd, pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -54,13 +54,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const rawSearchParams = await searchParams;
   // Canonical sạch: bỏ mọi tham số lọc, luôn trỏ về bản tiếng Việt.
-  const canonicalUrl = viUrl("/best-selling");
+  const page = pageNumber(rawSearchParams.page);
+  const canonicalUrl = withPage(viUrl("/best-selling"), page);
 
   return {
-    title: "Sản phẩm bán chạy",
+    title: `Sản phẩm bán chạy${pageTitleSuffix(page)}`,
     description:
       "Những mẫu áo thun boxy, oversize và quần short streetwear bán chạy nhất của FROM THE STRESS, được cộng đồng Gen Z chọn nhiều nhất.",
-    alternates: viOnlyAlternates("/best-selling"),
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       url: canonicalUrl,
       title: "Sản phẩm bán chạy | FROM THE STRESS",

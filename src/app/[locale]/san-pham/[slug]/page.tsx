@@ -4,7 +4,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
-import { breadcrumbLd, collectionLd, toMetaDescription, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { breadcrumbLd, collectionLd, pageNumber, pageTitleSuffix, toMetaDescription, viUrl, withPage } from "@/lib/seo";
 import { getListingSeo } from "@/lib/categorySeo";
 
 const NAV_SLUG_TO_CATEGORY_SLUG: Record<string, string> = {
@@ -61,8 +61,9 @@ type Props = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const page = pageNumber((await searchParams)?.page);
   const categories = await getCategories();
 
   if (!isCategorySlug(slug, categories)) {
@@ -73,15 +74,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isNavGroup = NAV_GROUPS.includes(slug.toLowerCase());
   const cat = isNavGroup ? null : categories.find((c) => c.slug === slug);
   const label = isNavGroup ? slug.charAt(0).toUpperCase() + slug.slice(1) : (cat?.name ?? slug);
-  const url = viUrl(`/san-pham/${slug}`);
+  const url = withPage(viUrl(`/san-pham/${slug}`), page);
   const seo = getListingSeo(slug, label, cat?.description);
   const description = toMetaDescription(seo.intro);
 
   return {
     // The layout title template already appends "| FROM THE STRESS".
-    title: seo.title,
+    title: `${seo.title}${pageTitleSuffix(page)}`,
     description,
-    alternates: viOnlyAlternates(`/san-pham/${slug}`),
+    alternates: { canonical: url },
     openGraph: {
       url,
       title: `${seo.title} | FROM THE STRESS`,

@@ -227,6 +227,22 @@ export default async function BlogDetailPage({
   // Some posts start with their own <h1>, usually a copy of the title, which
   // gave the page two H1s. The page title is the only H1: drop a body H1 that
   // repeats it and turn any other into an h2.
+  // Body images come from the editor without alt or loading hints. Missing or
+  // empty alt falls back to the post title (PageSpeed SEO audit failed on it),
+  // and images load lazily so they do not compete with the top of the page.
+  let imageIndex = 0;
+  const escapeAttr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const withImageDefaults = (_m: string, attrs: string) => {
+    imageIndex += 1;
+    let out = attrs;
+    if (!/\balt\s*=\s*"[^"]+"/i.test(out)) {
+      out = out.replace(/\balt\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/i, "");
+      out += ` alt="${escapeAttr(`${blog.title} - ảnh ${imageIndex}`)}"`;
+    }
+    if (!/\bloading\s*=/i.test(out)) out += ' loading="lazy"';
+    if (!/\bdecoding\s*=/i.test(out)) out += ' decoding="async"';
+    return `<img${out}>`;
+  };
   const normalize = (html: string) =>
     html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().toLowerCase();
   const titleKey = normalize(blog.title);
@@ -234,7 +250,8 @@ export default async function BlogDetailPage({
     .replace(/&nbsp;/g, " ")
     .replace(/<h1(\s[^>]*)?>([\s\S]*?)<\/h1>/gi, (_m, attrs = "", inner: string) =>
       normalize(inner) === titleKey ? "" : `<h2${attrs}>${inner}</h2>`,
-    );
+    )
+    .replace(/<img\b([^>]*?)\s*\/?>/gi, withImageDefaults);
 
   const parsedContent = isHtmlContent(rawContent)
     ? injectHeadingIds(
