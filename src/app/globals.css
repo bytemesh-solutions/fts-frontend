@@ -43,6 +43,16 @@
   --header-bg: rgba(240, 238, 233, 0.95);
 }
 
+/* Theme-dependent images and icons (ThemeAwareImg, ThemeToggle) render both
+   variants and let data-theme pick one. ThemeScript sets data-theme before
+   first paint, so there is no flash, and the markup no longer depends on React
+   theme state, which differed between the server HTML and the client render
+   of the Suspense-wrapped Header (hydration mismatch). Dark is the default. */
+[data-theme="light"] .theme-dark-only,
+:root:not([data-theme="light"]) .theme-light-only {
+  display: none !important;
+}
+
 @layer base {
   * {
     box-sizing: border-box;

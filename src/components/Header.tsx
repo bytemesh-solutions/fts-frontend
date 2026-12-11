@@ -7,6 +7,7 @@ import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { CartLink } from "./CartLink";
 import { CART_ENABLED } from "@/lib/shopConfig";
 import { ThemeAwareImg } from "./ThemeAwareImg";
+import { useHydrated } from "@/hooks/useHydrated";
 import { ThemeToggle } from "./ThemeToggle";
 import { AuthDrawer } from "./AuthDrawer";
 import { UserDropdown } from "./UserDropdown";
@@ -310,13 +311,16 @@ function SlideDownPanel({
   const activeGroup = navGroups.find((g) => g.label === activePanel);
   const isOpen = !!activeGroup;
   const headerRef = useRef<HTMLElement | null>(null);
+  // Portal only after hydration: the server has no document, so rendering it
+  // on the first client pass made the client tree differ from the HTML.
+  const hydrated = useHydrated();
 
   useEffect(() => {
     headerRef.current = document.querySelector("header.header-bar");
   }, []);
 
   const backdrop =
-    typeof document !== "undefined"
+    hydrated
       ? createPortal(
           <div
             className={`fixed inset-0 z-[100] bg-black/40 transition-opacity duration-300 ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -453,6 +457,11 @@ export function Header({ navGroups = [] }: HeaderProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user, loading: authLoading } = useAuth();
+  // The Header sits in a Suspense boundary that hydrates after AuthProvider's
+  // effect has read the token, so `authLoading` is already false on the first
+  // client render while the server HTML had it true. Gate on hydration.
+  const hydrated = useHydrated();
+  const showAuth = hydrated && !authLoading;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openNavKey, setOpenNavKey] = useState<string | null>(null);
   const [isAtTop, setIsAtTop] = useState(true);
@@ -592,7 +601,7 @@ export function Header({ navGroups = [] }: HeaderProps) {
           <div className="hidden md:flex items-center gap-5">
             {!isAdminRoute && (
               <>
-                {!authLoading && (
+                {showAuth && (
                   <div className="flex items-center">
                     {user ? (
                       <UserDropdown />
@@ -656,7 +665,7 @@ export function Header({ navGroups = [] }: HeaderProps) {
             <ThemeToggle />
             {!isAdminRoute && (
               <>
-                {!authLoading &&
+                {showAuth &&
                   (user ? (
                     <UserDropdown />
                   ) : (
@@ -756,8 +765,9 @@ export function Header({ navGroups = [] }: HeaderProps) {
         )}
       </header>
 
-      {/* Mobile menu: portal into body so overlay is above everything */}
-      {typeof document !== "undefined" &&
+      {/* Mobile menu: portal into body so overlay is above everything.
+          After hydration only, like the nav backdrop. */}
+      {hydrated &&
         createPortal(
           <MobileMenu
             isOpen={isMenuOpen}
