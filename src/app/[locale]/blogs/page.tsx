@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { viUrl } from "@/lib/seo";
+import { pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
 import { fetchApi, type BlogCategory, type Tag } from "@/lib/api";
 import { BlogGrid } from "@/components/BlogGrid";
 import { getTranslations } from 'next-intl/server';
@@ -14,8 +14,9 @@ export async function generateMetadata({
   const rawSearchParams = await searchParams;
   const t = await getTranslations("blogs");
   // Canonical sạch, luôn về bản tiếng Việt: giữ category (trang chủ đề có
-  // giá trị riêng), bỏ phân trang/tìm kiếm. Trang tag mỏng và trùng với
-  // category nên noindex (vẫn follow để Google đi tiếp vào bài viết).
+  // giá trị riêng) và số trang (trang 2+ tự trỏ về chính nó), bỏ tìm kiếm.
+  // Trang tag mỏng và trùng với category nên noindex (vẫn follow để Google
+  // đi tiếp vào bài viết).
   const urlObj = new URL(viUrl("/blogs"));
   if (typeof rawSearchParams.category === "string") {
     urlObj.searchParams.set("category", rawSearchParams.category);
@@ -23,11 +24,12 @@ export async function generateMetadata({
     urlObj.searchParams.set("tag", rawSearchParams.tag);
   }
 
-  const canonicalUrl = urlObj.toString();
+  const page = pageNumber(rawSearchParams.page);
+  const canonicalUrl = withPage(urlObj.toString(), page);
   const noIndex = !!rawSearchParams.search || typeof rawSearchParams.tag === "string";
 
   return {
-    title: t("title"),
+    title: `${t("title")}${pageTitleSuffix(page)}`,
     description: t("desc"),
     alternates: { canonical: canonicalUrl },
     robots: noIndex ? { index: false, follow: true } : { index: true, follow: true },

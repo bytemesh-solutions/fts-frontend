@@ -26,7 +26,10 @@ export function ImageWithSkeleton({
   sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw",
   ...rest
 }: ImageWithSkeletonProps) {
-  const [loaded, setLoaded] = useState(false);
+  // A priority image is the page's LCP candidate: show it straight from the
+  // server HTML. Starting it at opacity-0 until onLoad made it wait for
+  // hydration (PageSpeed: ~1.5 s of "element render delay" on product pages).
+  const [loaded, setLoaded] = useState(priority);
 
   return (
     <span className="relative block h-full w-full">

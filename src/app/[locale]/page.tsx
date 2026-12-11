@@ -265,10 +265,14 @@ function buildPromoSlides(events: readonly EventItem[]): readonly PromoSlide[] {
 }
 
 export default async function HomePage() {
-  const { items } = await getFeaturedProducts();
-  const bestSellers = await getBestSelling();
-  const { blogs } = await getLatestBlogs();
-  const activeEvents = await getActiveEvents();
+  // Independent requests: run them together instead of one after another
+  // (the homepage server response took ~4 s in PageSpeed Insights).
+  const [{ items }, bestSellers, { blogs }, activeEvents] = await Promise.all([
+    getFeaturedProducts(),
+    getBestSelling(),
+    getLatestBlogs(),
+    getActiveEvents(),
+  ]);
   const promoSlides = buildPromoSlides(activeEvents);
   const t = await getTranslations("home");
 

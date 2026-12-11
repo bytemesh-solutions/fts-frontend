@@ -112,3 +112,27 @@ export function collectionLd(
     },
   };
 }
+
+/**
+ * Page number from a `?page=` search param; 1 when absent or invalid.
+ * Page 2+ of a listing is its own page for Google (different products/posts),
+ * so it gets a self-referencing canonical and a distinct title instead of
+ * pointing at page 1, which would hide everything past the first page.
+ */
+export function pageNumber(raw: string | string[] | undefined): number {
+  const n = parseInt(Array.isArray(raw) ? raw[0] : (raw ?? ""), 10);
+  return Number.isFinite(n) && n > 1 ? n : 1;
+}
+
+/** Adds `?page=N` to an absolute URL for page 2 and later. */
+export function withPage(url: string, page: number): string {
+  if (page <= 1) return url;
+  const u = new URL(url);
+  u.searchParams.set("page", String(page));
+  return u.toString();
+}
+
+/** Title suffix for page 2 and later, so paginated titles are not duplicates. */
+export function pageTitleSuffix(page: number): string {
+  return page > 1 ? ` – Trang ${page}` : "";
+}

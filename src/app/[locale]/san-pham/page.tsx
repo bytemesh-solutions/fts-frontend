@@ -3,7 +3,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from "next";
-import { collectionLd, viOnlyAlternates, viUrl } from "@/lib/seo";
+import { collectionLd, pageNumber, pageTitleSuffix, viUrl, withPage } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -61,13 +61,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const rawSearchParams = await searchParams;
   const t = await getTranslations("products");
-  const canonicalUrl = viUrl("/san-pham");
+  const page = pageNumber(rawSearchParams.page);
+  const canonicalUrl = withPage(viUrl("/san-pham"), page);
   const isSearch = !!rawSearchParams.q;
 
   return {
-    title: t("productsTitle"),
+    title: `${t("productsTitle")}${pageTitleSuffix(page)}`,
     description: t("productsDesc"),
-    alternates: viOnlyAlternates("/san-pham"),
+    alternates: { canonical: canonicalUrl },
     robots: isSearch ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       url: canonicalUrl,

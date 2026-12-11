@@ -7,11 +7,19 @@ const BRAND_ITEMS = [
     darkSrc: "/logo/from_the_stress_signature_logo_white.webp",
     lightSrc: "/logo/from_the_stress_signature_logo_black.webp",
     title: "signature logo",
+    alt: "Logo chữ ký FROM THE STRESS",
+    // Intrinsic size of the files: lets the browser reserve the space before
+    // the image loads (PageSpeed flagged these as the homepage's CLS culprit).
+    width: 250,
+    height: 113,
   },
   {
     darkSrc: "/logo/from_the_stress_big_logo_white.webp",
     lightSrc: "/logo/from_the_stress_big_logo_black.webp",
     title: "fts big logo",
+    alt: "Logo FROM THE STRESS",
+    width: 250,
+    height: 152,
   },
 ] as const;
 
@@ -28,7 +36,9 @@ export function BrandsSectionLogos() {
               <ThemeAwareImg
                 darkSrc={brand.darkSrc}
                 lightSrc={brand.lightSrc}
-                alt={brand.title}
+                alt={brand.alt}
+                width={brand.width}
+                height={brand.height}
                 className="max-h-full max-w-full object-contain"
               />
             </div>
