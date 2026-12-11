@@ -98,7 +98,7 @@ export function HeroBanner() {
     <section className="hero-text-banner" ref={containerRef}>
       <Image
         src="/images/HERO_BANNER.webp"
-        alt=""
+        alt="Ba bạn trẻ mặc áo thun boxy FROM THE STRESS in chữ STRESS màu đen, đỏ và trắng trên sân thượng phố"
         fill
         className="hero-text-banner__bg-img"
         priority

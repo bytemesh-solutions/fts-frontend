@@ -46,3 +46,69 @@ export function toMetaDescription(text: string | undefined, max = 155): string {
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
 }
+
+export const BRAND_NAME = "FROM THE STRESS";
+export const BRAND_LOGO_URL = `${SITE_URL}/logo/from_the_stress_big_logo_black.webp`;
+
+/** Profiles linked from the site footer; used as Organization.sameAs. */
+const SOCIAL_PROFILES = [
+  "https://facebook.com/fromthestress",
+  "https://www.instagram.com/fromthestress.official/",
+  "https://tiktok.com/@fromthestress",
+];
+
+/** Organization node for the homepage (brand knowledge panel, logo). */
+export function organizationLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: BRAND_NAME,
+    alternateName: ["F.T.S", "FTS"],
+    url: SITE_URL,
+    logo: BRAND_LOGO_URL,
+    sameAs: SOCIAL_PROFILES,
+  };
+}
+
+/** BreadcrumbList from site-relative paths (Vietnamese URLs). */
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: viUrl(item.path),
+    })),
+  };
+}
+
+/**
+ * CollectionPage + ItemList for a product listing. Lists only the products
+ * shown on the page (summary-page pattern: each entry is a URL).
+ */
+export function collectionLd(
+  path: string,
+  name: string,
+  description: string,
+  products: { name: string; path: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    url: viUrl(path),
+    name,
+    description,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: products.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: viUrl(p.path),
+        name: p.name,
+      })),
+    },
+  };
+}

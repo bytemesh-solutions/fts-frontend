@@ -1,9 +1,9 @@
-import { fetchApi, type ProductListResult, type Category, type EventItem } from "@/lib/api";
+import { fetchApi, getProductUrl, type ProductListResult, type Category, type EventItem } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import { TrackViewItemList } from "@/components/TrackViewItemList";
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from "next";
-import { viOnlyAlternates, viUrl } from "@/lib/seo";
+import { collectionLd, viOnlyAlternates, viUrl } from "@/lib/seo";
 
 /** Normalize searchParams: Next.js may give string | string[]; use single string. */
 function normalizeParams(
@@ -95,6 +95,19 @@ export default async function ProductsPage({
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            collectionLd(
+              "/san-pham",
+              t("productsTitle"),
+              t("productsDesc"),
+              result.items.map((p) => ({ name: p.name, path: getProductUrl(p) })),
+            ),
+          ),
+        }}
+      />
       <TrackViewItemList products={result.items} listName={t('productsTitle')} />
       <h1 className="font-display mb-6 text-2xl tracking-wide sm:text-3xl">
         {t('productsUpper')}

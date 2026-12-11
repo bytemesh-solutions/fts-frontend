@@ -17,6 +17,7 @@ import type { PromoSlide } from "@/components/PromoSlider";
 import { CollectionsSection } from "@/components/CollectionsSection";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { organizationLd } from "@/lib/seo";
 
 // const BannerSlider = dynamic(
 //   () => import("@/components/BannerSlider").then((m) => m.BannerSlider),
@@ -277,6 +278,10 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd()) }}
       />
       <HeroBanner />
 
