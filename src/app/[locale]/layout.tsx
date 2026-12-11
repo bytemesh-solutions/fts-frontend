@@ -144,6 +144,7 @@ export default async function RootLayout({
             height="1"
             width="1"
             style={{ display: "none" }}
+            alt=""
             src={`https://www.facebook.com/tr?id=${FB_PIXEL_ID}&ev=PageView&noscript=1`}
           />
         </noscript>

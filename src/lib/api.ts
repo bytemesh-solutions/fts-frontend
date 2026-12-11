@@ -89,6 +89,8 @@ export interface Product {
   slug: string;
   name: string;
   description?: string;
+  metaTitle?: string;
+  metaDescription?: string;
   price: number;
   compareAtPrice?: number;
   finalPrice?: number;

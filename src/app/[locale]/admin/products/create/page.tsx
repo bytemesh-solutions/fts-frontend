@@ -70,6 +70,9 @@ export default function CreateProductPage() {
       const payload = {
         slug: data.slug.trim(),
         name: data.name.trim(),
+        description: data.description.trim(),
+        metaTitle: data.metaTitle.trim(),
+        metaDescription: data.metaDescription.trim(),
         price: Number(data.price) || 0,
         compareAtPrice: data.compareAtPrice ? Number(data.compareAtPrice) : 0,
         categoryId: data.categoryId || undefined,

@@ -68,6 +68,9 @@ export default function EditProductPage() {
           setInitialData({
             slug: product.slug,
             name: product.name,
+            description: product.description ?? "",
+            metaTitle: product.metaTitle ?? "",
+            metaDescription: product.metaDescription ?? "",
             price: String(product.price),
             compareAtPrice:
               product.compareAtPrice != null
@@ -114,6 +117,9 @@ export default function EditProductPage() {
       const payload = {
         slug: data.slug.trim(),
         name: data.name.trim(),
+        description: data.description.trim(),
+        metaTitle: data.metaTitle.trim(),
+        metaDescription: data.metaDescription.trim(),
         price: Number(data.price) || 0,
         compareAtPrice: data.compareAtPrice ? Number(data.compareAtPrice) : 0,
         categoryId: data.categoryId || undefined,

@@ -80,7 +80,7 @@ export function ProductImageSlider({
               }`}
               aria-label={`Xem ảnh ${index + 1}`}
             >
-              <ImageWithSkeleton src={src} alt="" />
+              <ImageWithSkeleton src={src} alt={`${productName} - Ảnh ${index + 1}`} />
               {index === MAX_THUMBNAILS - 1 && remainingCount > 0 && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/60 font-bold text-text">
                   +{remainingCount}

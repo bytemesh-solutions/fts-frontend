@@ -30,3 +30,19 @@ export function bilingualAlternates(path: string, locale?: string) {
     },
   };
 }
+
+/**
+ * Plain-text meta description from free-form copy: no emoji, no line breaks,
+ * cut on a word boundary so it does not end mid-word in the snippet.
+ */
+export function toMetaDescription(text: string | undefined, max = 155): string {
+  if (!text) return "";
+  const clean = text
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:–-]+$/, "")}…`;
+}

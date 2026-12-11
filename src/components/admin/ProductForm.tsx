@@ -11,6 +11,9 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 export type ProductFormValues = {
   slug: string;
   name: string;
+  description: string;
+  metaTitle: string;
+  metaDescription: string;
   price: string;
   compareAtPrice: string;
   categoryId: string;
@@ -63,6 +66,9 @@ export default function ProductForm({
   const [form, setForm] = useState<ProductFormValues>({
     slug: initialData?.slug ?? "",
     name: initialData?.name ?? "",
+    description: initialData?.description ?? "",
+    metaTitle: initialData?.metaTitle ?? "",
+    metaDescription: initialData?.metaDescription ?? "",
     price: initialData?.price ?? "",
     compareAtPrice: initialData?.compareAtPrice ?? "",
     categoryId: initialData?.categoryId ?? "",
@@ -303,6 +309,68 @@ export default function ProductForm({
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Card: Mô tả riêng & SEO */}
+      <div className="rounded-xl border border-border bg-surface shadow-sm overflow-hidden">
+        <div className="border-b border-border bg-bg/50 px-6 py-4">
+          <h2 className="text-lg font-semibold text-text">Mô tả riêng &amp; SEO</h2>
+          <p className="text-sm text-muted mt-1">
+            Mô tả của template dùng chung cho nhiều sản phẩm nên Google coi là
+            trùng lặp. Viết vài câu riêng cho sản phẩm này (màu, hình in, cách
+            phối) để trang có nội dung độc nhất.
+          </p>
+        </div>
+        <div className="p-6 grid grid-cols-1 gap-6">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-text">
+              Mô tả riêng sản phẩm
+            </label>
+            <textarea
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              rows={5}
+              placeholder="Ví dụ: Áo boxy trắng in logo STRESS ở ngực, cotton 250gsm, dáng rộng vai rơi. Phối với quần cargo khaki hoặc jeans ống rộng."
+              className="w-full rounded-md border border-border bg-bg px-4 py-2.5 text-text focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors"
+            />
+            <p className="mt-1 text-xs text-muted">
+              Hiển thị phía trên mô tả của template.
+            </p>
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-text">
+              Tiêu đề SEO (meta title)
+            </label>
+            <input
+              value={form.metaTitle}
+              onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
+              maxLength={70}
+              placeholder="Ví dụ: Áo thun boxy trắng in logo STRESS"
+              className="w-full rounded-md border border-border bg-bg px-4 py-2.5 text-text focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors"
+            />
+            <p className="mt-1 text-xs text-muted">
+              {form.metaTitle.length}/70 · Để trống sẽ dùng tên sản phẩm. Tự động thêm
+              &quot;| FROM THE STRESS&quot; ở cuối, không cần gõ.
+            </p>
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-text">
+              Mô tả SEO (meta description)
+            </label>
+            <textarea
+              value={form.metaDescription}
+              onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
+              maxLength={170}
+              rows={3}
+              placeholder="Ví dụ: Áo thun boxy trắng in logo STRESS, cotton dày dặn, form rộng chuẩn streetwear. Giao toàn quốc, đổi trả 7 ngày."
+              className="w-full rounded-md border border-border bg-bg px-4 py-2.5 text-text focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors"
+            />
+            <p className="mt-1 text-xs text-muted">
+              {form.metaDescription.length}/170 · Nên 120–155 ký tự, không emoji.
+              Để trống sẽ lấy tự động từ mô tả.
+            </p>
           </div>
         </div>
       </div>
