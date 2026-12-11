@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { fetchApi, getProductUrl, type Product, type ProductListResult } from '@/lib/api';
+import { GONE_BLOG_SLUGS, activeMergeTarget } from '@/lib/blogMerges';
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://fromthestress.vn';
 
@@ -67,7 +68,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchApi<{ slug: string; updatedAt?: string }[]>("/categories"),
     fetchApi<{ slug: string; updatedAt?: string }[]>("/blogs/categories"),
   ]);
-  const blogSlugs = blogsData.blogs || [];
+  // Leave out posts that 301 (merged into another post) or 410 (removed):
+  // a sitemap should only list URLs that return 200.
+  const allBlogs = blogsData.blogs || [];
+  const publishedSlugs = new Set(allBlogs.map((b) => b.slug));
+  const blogSlugs = allBlogs.filter(
+    (b) => !GONE_BLOG_SLUGS.has(b.slug) && !activeMergeTarget(b.slug, publishedSlugs),
+  );
   const blogCategories = blogCats || [];
 
   // 3. Map Dynamic Pages
