@@ -113,7 +113,13 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale} className={`${bdStreet.variable} ${dmSans.variable}`}>
+    // ThemeScript sets data-theme before hydration on purpose; this only
+    // silences that attribute diff on <html> itself, not its children.
+    <html
+      lang={locale}
+      className={`${bdStreet.variable} ${dmSans.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <ThemeScript />
         <Script

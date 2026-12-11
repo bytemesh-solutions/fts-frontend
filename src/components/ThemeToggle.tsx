@@ -1,9 +1,13 @@
 "use client";
 
 import { useTheme } from "@/contexts/ThemeContext";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const hydrated = useHydrated();
+  // Server HTML uses the default (dark) label; the real one after hydration.
+  const shownTheme = hydrated ? theme : "dark";
 
   const toggle = () => {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -13,14 +17,12 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "Bật chế độ sáng" : "Bật chế độ tối"}
+      aria-label={shownTheme === "dark" ? "Bật chế độ sáng" : "Bật chế độ tối"}
       className="flex size-9 items-center justify-center rounded-lg bg-none outline-none text-muted transition-colors hover:text-text focus:outline-none focus:none "
     >
-      {theme === "dark" ? (
-        <SunIcon className="size-5" />
-      ) : (
-        <MoonIcon className="size-5" />
-      )}
+      {/* Both icons; data-theme CSS shows the right one (no mismatch). */}
+      <SunIcon className="size-5 theme-dark-only" />
+      <MoonIcon className="size-5 theme-light-only" />
     </button>
   );
 }
