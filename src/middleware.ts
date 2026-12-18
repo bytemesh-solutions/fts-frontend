@@ -20,7 +20,33 @@ const GONE_HTML = `<!DOCTYPE html>
 <p><a href="/blogs">Xem các bài viết khác</a></p>
 </body></html>`;
 
+const LISTING_PATH = /^((?:\/en)?\/(?:san-pham|best-selling))(?:\/([^/]+))?\/?$/;
+
+/**
+ * Old category links: /san-pham?danh_muc=tops -> /san-pham/tops. Done here and
+ * not in next.config redirects, which copy the query onto the destination and
+ * so kept producing /san-pham/tops?danh_muc=tops, a duplicate of the category
+ * page. No page reads danh_muc, so it is also dropped from category URLs.
+ */
+function redirectLegacyCategoryParam(request: NextRequest) {
+  const { pathname, searchParams } = request.nextUrl;
+  const match = LISTING_PATH.exec(pathname);
+  if (!match || !searchParams.has('danh_muc')) return null;
+
+  const [, base, segment] = match;
+  const category = searchParams.get('danh_muc')?.trim();
+  const url = request.nextUrl.clone();
+  url.searchParams.delete('danh_muc');
+  if (!segment) {
+    url.pathname = category ? `${base}/${encodeURIComponent(category)}` : base;
+  }
+  return NextResponse.redirect(url, 308);
+}
+
 export default function middleware(request: NextRequest) {
+  const legacyCategory = redirectLegacyCategoryParam(request);
+  if (legacyCategory) return legacyCategory;
+
   const match = GONE_BLOG_PATH.exec(request.nextUrl.pathname);
   if (match && GONE_BLOG_SLUGS.has(decodeURIComponent(match[1]))) {
     return new NextResponse(GONE_HTML, {
