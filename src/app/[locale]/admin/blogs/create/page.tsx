@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getAdminKey, getAdminProfile } from "@/components/admin/AdminGuard";
 import type { BlogCategory, Author, Tag } from "@/lib/api";
+import { fromDatetimeLocal } from "@/lib/datetimeLocal";
 import RichTextEditor from "@/components/RichTextEditor";
 import { ImageUploader, MediaLibrary } from "@/components/admin/ImageUploader";
 
@@ -127,7 +128,7 @@ export default function CreateBlogPage() {
     if (!payload.authorId || isMarketing) delete (payload as any).authorId;
     if (!payload.publishedAt) delete (payload as any).publishedAt;
     else
-      payload.publishedAt = new Date(payload.publishedAt).toISOString() as any;
+      payload.publishedAt = fromDatetimeLocal(payload.publishedAt);
     
     // Ensure tags is a clean array of actual ObjectId strings
     payload.tags = payload.tags.filter(t => t && t.trim() !== "" && t !== "[ '', '' ]" && !t.includes("''"));
