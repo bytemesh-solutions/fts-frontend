@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { getTranslations } from "next-intl/server";
+import { BUSINESS } from "@/lib/businessInfo";
 import { OG_BASE } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -108,7 +109,7 @@ export default async function LienHePage() {
                 <path d="M2 7l10 7 10-7" />
               </svg>
             </div>
-            <p className="contact-info-card__value">info@fromthestress.com</p>
+            <p className="contact-info-card__value">{BUSINESS.email}</p>
             <p className="contact-info-card__label">{t("emailLabel")}</p>
           </div>
 
@@ -127,7 +128,7 @@ export default async function LienHePage() {
                 <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012 .07h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" />
               </svg>
             </div>
-            <p className="contact-info-card__value">+84 853 785 578</p>
+            <p className="contact-info-card__value">{BUSINESS.phone}</p>
             <p className="contact-info-card__label">{t("phoneLabel")}</p>
           </div>
 
