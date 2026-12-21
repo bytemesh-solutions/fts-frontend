@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getAdminKey } from "@/components/admin/AdminGuard";
+import { fromDatetimeLocal, toDatetimeLocal } from "@/lib/datetimeLocal";
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -40,10 +41,6 @@ function formatDate(d: string) {
     month: "2-digit",
     year: "numeric",
   });
-}
-
-function toInputDate(d: string) {
-  return new Date(d).toISOString().slice(0, 16);
 }
 
 function isEventActive(e: EventItem) {
@@ -126,8 +123,8 @@ export default function AdminEventsPage() {
       bannerImage: form.bannerImage.trim() || undefined,
       discountType: form.discountType,
       discountValue: Number(form.discountValue),
-      startDate: form.startDate,
-      endDate: form.endDate,
+      startDate: fromDatetimeLocal(form.startDate),
+      endDate: fromDatetimeLocal(form.endDate),
       isActive: form.isActive,
     };
 
@@ -166,8 +163,8 @@ export default function AdminEventsPage() {
       bannerImage: ev.bannerImage ?? "",
       discountType: ev.discountType,
       discountValue: String(ev.discountValue),
-      startDate: toInputDate(ev.startDate),
-      endDate: toInputDate(ev.endDate),
+      startDate: toDatetimeLocal(ev.startDate),
+      endDate: toDatetimeLocal(ev.endDate),
       isActive: ev.isActive,
     });
   };
